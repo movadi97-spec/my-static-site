@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Guía Misionera · Algarrobo Norte 2027</title>
+  <meta name="description" content="App misionera 100% offline — Comunidad Sagrado Corazón de Jesús, Salida Misionera Verano 2027 en Algarrobo Norte.">
+  <meta name="theme-color" content="#991B1B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Misión 2027">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --ink: #111827;
+      --ink-muted: #4B5563;
+      --border: #E2E8F0;
+      --primary: #991B1B;
+      --primary-dark: #7F1D1D;
+      --primary-soft: #FEF2F2;
+      --gold: #B45309;
+      --gold-soft: #FFFBEB;
+      --green: #166534;
+      --green-soft: #DCFCE7;
+      --blue: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --read-size: 17px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 12px 14px 12px;
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+      box-shadow: 0 2px 10px rgba(127, 29, 29, 0.25);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 760px;
+      margin: 0 auto 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin: 1px 0 0;
+      font-size: 12px;
+      opacity: 0.9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ADE80;
+    }
+
+    .status-pill.is-offline .status-dot {
+      background: #FBBF24;
+    }
+
+    .install-btn {
+      display: none;
+      background: #FFFFFF;
+      color: var(--primary);
+      border: none;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Search Bar */
+    .search-wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 38px 10px 36px;
+      font-size: 15px;
+      background: #FFFFFF;
+      color: var(--ink);
+      outline: none;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .search-input::placeholder {
+      color: #6B7280;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6B7280;
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #E5E7EB;
+      color: #374151;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-results {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      max-height: 62vh;
+      overflow-y: auto;
+      z-index: 60;
+    }
+
+    .search-results.open {
+      display: block;
+    }
+
+    .search-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 11px 14px;
+      cursor: pointer;
+      display: block;
+      color: var(--ink);
+    }
+
+    .search-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-item:active, .search-item:hover {
+      background: var(--primary-soft);
+    }
+
+    .search-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 3px;
+    }
+
+    .search-item-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: block;
+    }
+
+    .search-item-snippet {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Main Container */
+    .main-content {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 14px calc(92px + var(--safe-bottom));
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Cards & Typography */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .card-subtitle {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .alert-card {
+      background: var(--gold-soft);
+      border: 1.5px solid #F59E0B;
+      border-left: 5px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+
+    .alert-title {
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #92400E;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .alert-body {
+      margin: 0;
+      font-size: 13.5px;
+      color: #78350F;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .meta-row {
+      padding: 9px 11px;
+      background: var(--surface-alt);
+      border-radius: 10px;
+    }
+
+    .meta-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .meta-val {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    /* Pill Switchers & Filter Chips */
+    .chip-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 0 10px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .chip-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      min-height: 38px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #FECACA;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin: 2px 4px 2px 0;
+    }
+
+    .tag-pill.neutral {
+      background: var(--surface-alt);
+      color: #334155;
+      border-color: #CBD5E1;
+    }
+
+    .tag-pill.green {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: #86EFAC;
+    }
+
+    .tag-pill.gold {
+      background: var(--gold-soft);
+      color: #92400E;
+      border-color: #FCD34D;
+    }
+
+    /* Routine Timeline */
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 98px 1fr;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+    }
+
+    .timeline-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .time-badge {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 8px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .timeline-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      margin: 0;
+    }
+
+    .timeline-desc {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 2px 0 0;
+    }
+
+    /* Forms & Controls */
+    .form-group {
+      margin-bottom: 11px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(153, 27, 27, 0.14);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 460px) {
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 15px;
+      min-height: 44px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1.5px solid #CBD5E1;
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-danger {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+      padding: 7px 11px;
+      min-height: 36px;
+      font-size: 13px;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      min-height: 36px;
+      font-size: 13px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Font size reading bar */
+    .reader-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-radius: 11px;
+      margin-bottom: 12px;
+    }
+
+    .font-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .font-btn {
+      min-width: 42px;
+      min-height: 38px;
+      border-radius: 8px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .font-indicator {
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 46px;
+      text-align: center;
+      color: var(--ink-muted);
+    }
+
+    /* Reading content */
+    .reading-section {
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .reading-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .reading-heading {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+    }
+
+    .reading-text {
+      font-size: var(--read-size);
+      line-height: 1.65;
+      color: var(--ink);
+      white-space: pre-line;
+      margin: 0;
+    }
+
+    .reading-quote {
+      background: #FFFBEB;
+      border-left: 4px solid #D97706;
+      padding: 11px 13px;
+      border-radius: 0 10px 10px 0;
+      font-style: italic;
+    }
+
+    .name-highlight {
+      background: #FEE2E2;
+      color: #7F1D1D;
+      font-weight: 800;
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+
+    /* Accordion Details */
+    details.acc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    details.acc summary {
+      list-style: none;
+      padding: 14px 15px;
+      font-weight: 700;
+      font-size: 15.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+    }
+
+    details.acc summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.acc summary::after {
+      content: "▾";
+      font-size: 16px;
+      color: var(--primary);
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+
+    details.acc[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    details.acc .acc-body {
+      padding: 0 15px 15px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    /* Quick Need Tags */
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .quick-tag {
+      border: 1px solid #CBD5E1;
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-tag:active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Stats Bar (M6) */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-num {
+      display: block;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    /* Contact Cards */
+    .contact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .contact-card.priority {
+      border-left-color: #DC2626;
+      background: #FFFDFD;
+    }
+
+    .contact-card.done {
+      border-left-color: #16A34A;
+    }
+
+    .contact-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .contact-name {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .contact-meta {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin: 2px 0 6px;
+    }
+
+    .contact-detail {
+      font-size: 13.5px;
+      margin: 4px 0;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.08);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .bottom-nav-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 9px 4px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      min-height: 58px;
+      font-family: inherit;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 18%;
+      right: 18%;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 0 0 4px 4px;
+    }
+
+    .nav-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 5px;
+      right: calc(50% - 22px);
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(74px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 80;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .toggle-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-row">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">✝</div>
+        <div class="brand-text">
+          <h1 class="brand-title">Misión Algarrobo Norte 2027</h1>
+          <p class="brand-sub">Comunidad Sagrado Corazón de Jesús</p>
+        </div>
+      </div>
+      <div class="status-group">
+        <button id="installBtn" class="install-btn" type="button">Instalar</button>
+        <span id="offlineStatus" class="status-pill" title="Estado de disponibilidad sin conexión">
+          <span class="status-dot"></span>
+          <span id="offlineStatusText">Offline listo</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input
+        id="globalSearch"
+        class="search-input"
+        type="search"
+        placeholder="Buscar Zaqueo, enfermos, Laudes, horarios, FAQ..."
+        autocomplete="off"
+        aria-label="Búsqueda rápida offline"
+      >
+      <button id="searchClear" class="search-clear" type="button" aria-label="Limpiar búsqueda">×</button>
+      <div id="searchResults" class="search-results" role="listbox" aria-label="Resultados de búsqueda"></div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- ==================== PESTAÑA 1: INICIO / FICHA ==================== -->
+    <section id="tab-inicio" class="tab-panel active" aria-label="Inicio y Ficha">
+      <div class="alert-card">
+        <h2 class="alert-title">🩺 Recordatorio de Salud y Botiquín</h2>
+        <p id="saludAlertText" class="alert-body"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="metaComunidad">Comunidad Sagrado Corazón de Jesús</h2>
+            <p class="card-subtitle" id="metaFechas"></p>
+          </div>
+          <button id="toggleEditLocalBtn" class="btn btn-secondary btn-sm" type="button">Editar emergencias</button>
+        </div>
+
+        <div class="meta-grid" id="metaGrid"></div>
+
+        <form id="localEmergenciasForm" class="hidden" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+          <div class="form-group">
+            <label class="form-label" for="editTelefonos">Teléfonos de coordinación y emergencia (guardado en tu celular)</label>
+            <input id="editTelefonos" class="input" type="text" placeholder="Ej: Coordinador +56 9..., Ambulancia 131">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editCesfam">CESFAM / Posta cercana confirmada</label>
+            <input id="editCesfam" class="input" type="text" placeholder="Ej: CESFAM Algarrobo - dirección...">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" type="submit">Guardar datos locales</button>
+            <button id="cancelEditLocalBtn" class="btn btn-secondary btn-sm" type="button">Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="chip-bar" role="tablist" aria-label="Subsecciones de Inicio">
+        <button class="chip active" data-inicio-sub="rutina" type="button">Rutina y Días</button>
+        <button class="chip" data-inicio-sub="modulos" type="button">Módulos (1 al 6)</button>
+        <button class="chip" data-inicio-sub="comisiones" type="button">Comisiones y Enero</button>
+      </div>
+
+      <div id="inicio-sub-rutina">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom: 8px;">⏰ Rutina Diaria Base (26 al 30 de enero)</h3>
+          <div id="rutinaList"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom: 10px;">📅 Distribución por Día (3 Comunidades)</h3>
+          <div id="diasList"></div>
+        </div>
+      </div>
+
+      <div id="inicio-sub-modulos" class="hidden">
+        <label class="toggle-row">
+          <input id="pocketOnlyToggle" type="checkbox">
+          <span>Mostrar solo Versión de Bolsillo (esencial en terreno)</span>
+        </label>
+        <div id="modulosList"></div>
+      </div>
+
+      <div id="inicio-sub-comisiones" class="hidden">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom: 10px;">🤝 Comisiones y Responsables</h3>
+          <div id="comisionesList"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom: 10px;">🗓️ Cronograma Previo (Fines de semana de enero)</h3>
+          <div id="cronogramaList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 2: VISITA ==================== -->
+    <section id="tab-visita" class="tab-panel" aria-label="Guión de Visita">
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label" for="situacionSelect">Perfil de visita (8 situaciones)</label>
+          <select id="situacionSelect" class="select"></select>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="familiaInput">Reemplazar [Nombre de familia]</label>
+            <input id="familiaInput" class="input" type="text" placeholder="Ej: González Pérez">
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="personaInput">Reemplazar [Nombre] (opcional)</label>
+            <input id="personaInput" class="input" type="text" placeholder="Ej: Sra. María">
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top: 10px;">
+          <button id="clearNamesBtn" class="btn btn-secondary btn-sm" type="button">Limpiar nombres</button>
+          <button id="togglePuertaBtn" class="btn btn-outline btn-sm" type="button">Ver esquema puerta a puerta</button>
+        </div>
+      </div>
+
+      <div id="puertaCard" class="card hidden">
+        <h3 class="card-title" style="margin-bottom: 8px;">🚪 Esquema de Visita Puerta a Puerta</h3>
+        <div id="puertaSteps"></div>
+      </div>
+
+      <div class="reader-toolbar">
+        <span style="font-size: 13px; font-weight: 700; color: var(--ink-muted);">Tamaño de lectura</span>
+        <div class="font-controls">
+          <button class="font-btn" data-font-delta="-2" type="button" aria-label="Reducir tamaño de letra">A-</button>
+          <span class="font-indicator" id="fontSizeIndicator">100%</span>
+          <button class="font-btn" data-font-delta="2" type="button" aria-label="Aumentar tamaño de letra">A+</button>
+        </div>
+      </div>
+
+      <article class="card" id="visitaReaderCard">
+        <div style="margin-bottom: 10px;">
+          <span id="visitaPerfilBadge" class="tag-pill"></span>
+          <span id="visitaCitasWrap"></span>
+        </div>
+        <h2 class="card-title" id="visitaTitulo" style="font-size: 19px; margin-bottom: 14px;"></h2>
+
+        <div class="reading-section">
+          <h3 class="reading-heading">1. Oración inicial</h3>
+          <p class="reading-text" id="visitaOracionInicial"></p>
+        </div>
+
+        <div class="reading-section" id="visitaLecturaWrap">
+          <h3 class="reading-heading">2. Palabra de Dios</h3>
+          <p class="reading-text reading-quote" id="visitaLectura"></p>
+        </div>
+
+        <div class="reading-section">
+          <h3 class="reading-heading">3. Reflexión y cercanía</h3>
+          <p class="reading-text" id="visitaReflexion"></p>
+        </div>
+
+        <div class="reading-section">
+          <h3 class="reading-heading">4. Oración final y bendición</h3>
+          <p class="reading-text" id="visitaOracionFinal"></p>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <button id="goToRegistroFromVisitaBtn" class="btn btn-primary btn-full" type="button">
+            📝 Registrar esta visita en Módulo 6
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== PESTAÑA 3: RITOS Y ORACIÓN ==================== -->
+    <section id="tab-ritos" class="tab-panel" aria-label="Ritos, Oración, Cancionero y FAQ">
+      <div class="reader-toolbar">
+        <span style="font-size: 13px; font-weight: 700; color: var(--ink-muted);">Tamaño de lectura</span>
+        <div class="font-controls">
+          <button class="font-btn" data-font-delta="-2" type="button" aria-label="Reducir tamaño de letra">A-</button>
+          <span class="font-indicator" id="fontSizeIndicatorRitos">100%</span>
+          <button class="font-btn" data-font-delta="2" type="button" aria-label="Aumentar tamaño de letra">A+</button>
+        </div>
+      </div>
+
+      <div class="chip-bar" id="ritosFilterBar" role="tablist" aria-label="Filtrar ritos y oraciones">
+        <button class="chip active" data-rito-cat="Todos" type="button">Todos</button>
+        <button class="chip" data-rito-cat="Bendiciones" type="button">Bendiciones</button>
+        <button class="chip" data-rito-cat="Entronizacion" type="button">Entronización</button>
+        <button class="chip" data-rito-cat="Duelo" type="button">Duelo</button>
+        <button class="chip" data-rito-cat="Horas" type="button">Laudes / Completas</button>
+        <button class="chip" data-rito-cat="HoraSanta" type="button">Hora Santa</button>
+        <button class="chip" data-rito-cat="Rosario" type="button">Rosario</button>
+        <button class="chip" data-rito-cat="ViaCrucis" type="button">Vía Crucis</button>
+        <button class="chip" data-rito-cat="Cancionero" type="button">Cancionero</button>
+        <button class="chip" data-rito-cat="FAQ" type="button">FAQ Fe</button>
+      </div>
+
+      <div id="ritosList"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA 4: REGISTRO (MÓDULO 6) ==================== -->
+    <section id="tab-registro" class="tab-panel" aria-label="Registro de Contactos Módulo 6">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-num" id="statTotal">0</span>
+          <span class="stat-label">Visitas</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="statPrioridad">0</span>
+          <span class="stat-label">Presbítero</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="statPendientes">0</span>
+          <span class="stat-label">Pendientes</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="formRegistroTitle">Nueva Ficha de Contacto (M6)</h2>
+            <p class="card-subtitle">Se guarda 100% sin conexión en este dispositivo</p>
+          </div>
+          <button id="cancelEditContactoBtn" class="btn btn-secondary btn-sm hidden" type="button">Cancelar edición</button>
+        </div>
+
+        <form id="contactoForm">
+          <input type="hidden" id="cId">
+
+          <div class="row-2">
+            <div class="form-group">
+              <label class="form-label" for="cFecha">Día / Fecha *</label>
+              <select id="cFecha" class="select" required>
+                <option value="Martes 26/01/2027">Martes 26/01 (Llegada)</option>
+                <option value="Miércoles 27/01/2027">Miércoles 27/01 (Com. 1)</option>
+                <option value="Jueves 28/01/2027">Jueves 28/01 (Com. 2)</option>
+                <option value="Viernes 29/01/2027">Viernes 29/01 (Com. 3)</option>
+                <option value="Sábado 30/01/2027">Sábado 30/01 (Cierre)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="cCapilla">Capilla / Comunidad *</label>
+              <select id="cCapilla" class="select" required>
+                <option value="Comunidad 1">Comunidad 1</option>
+                <option value="Comunidad 2">Comunidad 2</option>
+                <option value="Comunidad 3">Comunidad 3</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label class="form-label" for="cDupla">Dupla / Compañeros misioneros *</label>
+              <input id="cDupla" class="input" type="text" placeholder="Ej: Juan y María" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cAccion">Acción realizada</label>
+              <select id="cAccion" class="select">
+                <option value="Visita puerta a puerta">Visita puerta a puerta</option>
+                <option value="Bendición de hogar">Bendición de hogar</option>
+                <option value="Acompañamiento a enfermo">Acompañamiento a enfermo</option>
+                <option value="Acompañamiento en duelo">Acompañamiento en duelo</option>
+                <option value="Entronización Sagrado Corazón">Entronización Sagrado Corazón</option>
+                <option value="Invitación a Eucaristía / Capilla">Invitación a Eucaristía / Capilla</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cDireccion">Dirección / Referencia *</label>
+            <input id="cDireccion" class="input" type="text" placeholder="Calle, número o referencia de la casa" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cNombres">Nombre de las personas / familia *</label>
+            <input id="cNombres" class="input" type="text" placeholder="Ej: Familia González · Sra. Rosa" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cCaracteristicas">Características del hogar</label>
+            <input id="cCaracteristicas" class="input" type="text" placeholder="Ej: Adulto mayor con movilidad reducida, familia con niños...">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cNecesidades">Necesidades detectadas</label>
+            <textarea id="cNecesidades" class="textarea" placeholder="Ej: Solicita Unción de los Enfermos, desea integrarse a la capilla..."></textarea>
+            <div class="quick-tags" id="needQuickTags">
+              <button type="button" class="quick-tag" data-need="Enfermo en casa">+ Enfermo</button>
+              <button type="button" class="quick-tag" data-need="Solicita Unción / Confesión">+ Unción/Confesión</button>
+              <button type="button" class="quick-tag" data-need="Comunión a domicilio">+ Comunión</button>
+              <button type="button" class="quick-tag" data-need="Adulto mayor solo">+ Adulto mayor solo</button>
+              <button type="button" class="quick-tag" data-need="Familia en duelo">+ Duelo</button>
+              <button type="button" class="quick-tag" data-need="Interés en sacramentos">+ Sacramentos</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cEstado">Estado de seguimiento</label>
+            <select id="cEstado" class="select">
+              <option value="Pendiente">Pendiente</option>
+              <option value="Prioridad presbítero">Prioridad presbítero</option>
+              <option value="En seguimiento">En seguimiento</option>
+              <option value="Atendido">Atendido</option>
+            </select>
+          </div>
+
+          <button id="saveContactoBtn" class="btn btn-primary btn-full" type="submit">
+            💾 Guardar Contacto Offline
+          </button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom: 10px;">📤 Consolidación y Respaldo (Sede Base)</h3>
+        <div class="btn-row">
+          <button id="exportCsvBtn" class="btn btn-primary btn-sm" type="button">Exportar CSV (Excel / VB)</button>
+          <button id="copySummaryBtn" class="btn btn-outline btn-sm" type="button">Copiar resumen</button>
+          <button id="exportJsonBtn" class="btn btn-secondary btn-sm" type="button">Respaldo JSON</button>
+          <label class="btn btn-secondary btn-sm" for="importFileInput" style="margin: 0;">Importar JSON/CSV</label>
+          <input id="importFileInput" type="file" accept=".json,.csv" class="hidden">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header" style="margin-bottom: 10px;">
+          <h3 class="card-title">📋 Visitas Registradas</h3>
+        </div>
+        <div class="row-2" style="margin-bottom: 12px;">
+          <select id="filterCapilla" class="select" aria-label="Filtrar por capilla">
+            <option value="Todas">Todas las capillas</option>
+            <option value="Comunidad 1">Comunidad 1</option>
+            <option value="Comunidad 2">Comunidad 2</option>
+            <option value="Comunidad 3">Comunidad 3</option>
+          </select>
+          <select id="filterEstado" class="select" aria-label="Filtrar por estado">
+            <option value="Todos">Todos los estados</option>
+            <option value="Prioridad presbítero">Prioridad presbítero</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="En seguimiento">En seguimiento</option>
+            <option value="Atendido">Atendido</option>
+          </select>
+        </div>
+        <div id="contactosList"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="inicio" type="button">
+        <span class="nav-icon" aria-hidden="true">🏠</span>
+        <span>Inicio</span>
+      </button>
+      <button class="nav-btn" data-tab="visita" type="button">
+        <span class="nav-icon" aria-hidden="true">📖</span>
+        <span>Visita</span>
+      </button>
+      <button class="nav-btn" data-tab="ritos" type="button">
+        <span class="nav-icon" aria-hidden="true">🙏</span>
+        <span>Ritos</span>
+      </button>
+      <button class="nav-btn" data-tab="registro" type="button">
+        <span class="nav-icon" aria-hidden="true">📝</span>
+        <span>Registro</span>
+        <span class="nav-badge" id="navContactBadge">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Respaldo automático si se abre sin servidor local (file://) -->
+  <script src="./Data/contenido_mision.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        contactos: 'mision_algarrobo_2027_contactos_v1',
+        fontSize: 'mision_algarrobo_2027_fontsize_v1',
+        lastDupla: 'mision_algarrobo_2027_last_dupla_v1',
+        localMeta: 'mision_algarrobo_2027_local_meta_v1'
+      };
+
+      const state = {
+        data: null,
+        activeTab: 'inicio',
+        activeInicioSub: 'rutina',
+        activeRitoCat: 'Todos',
+        selectedSituacionId: 'zaqueo_hogar',
+        familiaNombre: '',
+        personaNombre: '',
+        fontSize: 17,
+        contactos: [],
+        localMeta: {},
+        deferredInstallPrompt: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const toast = $('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 2600);
+      }
+
+      function applyPlaceholdersHtml(text) {
+        const safe = escapeHtml(text || '');
+        const fam = state.familiaNombre.trim();
+        const per = state.personaNombre.trim();
+
+        let out = safe.replace(/\[Nombre de familia\]/gi, fam
+          ? '<span class="name-highlight">' + escapeHtml(fam) + '</span>'
+          : '<span class="name-highlight">[Nombre de familia]</span>');
+
+        out = out.replace(/\[Nombre\]/gi, per
+          ? '<span class="name-highlight">' + escapeHtml(per) + '</span>'
+          : '<span class="name-highlight">[Nombre]</span>');
+
+        return out;
+      }
+
+      function loadLocalPrefs() {
+        try {
+          const savedSize = parseInt(localStorage.getItem(STORAGE_KEYS.fontSize), 10);
+          if (!Number.isNaN(savedSize) && savedSize >= 14 && savedSize <= 28) {
+            state.fontSize = savedSize;
+          }
+          const savedContactos = JSON.parse(localStorage.getItem(STORAGE_KEYS.contactos) || '[]');
+          if (Array.isArray(savedContactos)) state.contactos = savedContactos;
+
+          const savedMeta = JSON.parse(localStorage.getItem(STORAGE_KEYS.localMeta) || '{}');
+          if (savedMeta && typeof savedMeta === 'object') state.localMeta = savedMeta;
+
+          const lastDupla = localStorage.getItem(STORAGE_KEYS.lastDupla);
+          if (lastDupla) $('cDupla').value = lastDupla;
+        } catch (err) {
+          console.warn('No se pudo leer almacenamiento local:', err);
+        }
+        applyFontSize();
+      }
+
+      function saveContactos() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.contactos, JSON.stringify(state.contactos));
+        } catch (err) {
+          showToast('Error al guardar en el dispositivo (memoria llena).');
+        }
+      }
+
+      function applyFontSize() {
+        document.documentElement.style.setProperty('--read-size', state.fontSize + 'px');
+        const pct = Math.round((state.fontSize / 17) * 100) + '%';
+        $('fontSizeIndicator').textContent = pct;
+        $('fontSizeIndicatorRitos').textContent = pct;
+        try {
+          localStorage.setItem(STORAGE_KEYS.fontSize, String(state.fontSize));
+        } catch (_) {}
+      }
+
+      async function loadMissionData() {
+        try {
+          const resp = await fetch('./Data/contenido_mision.json', { cache: 'no-cache' });
+          if (resp.ok) {
+            state.data = await resp.json();
+            return;
+          }
+        } catch (_) {
+          // Fallback cuando se abre directo con file:// o primer arranque sin red
+        }
+        if (window.MISION_DATA_FALLBACK) {
+          state.data = window.MISION_DATA_FALLBACK;
+        } else {
+          showToast('No se pudo cargar Data/contenido_mision.json');
+        }
+      }
+
+      /* ==================== RENDER INICIO ==================== */
+      function renderInicio() {
+        const d = state.data;
+        if (!d) return;
+
+        const m = d.meta || {};
+        const telefonos = state.localMeta.telefonosEmergencia || m.telefonosEmergencia || 'Por definir';
+        const cesfam = state.localMeta.cesfamPosta || m.cesfamPosta || 'Por confirmar';
+
+        $('saludAlertText').textContent = m.recordatorioSalud || '';
+        $('metaComunidad').textContent = m.comunidad || 'Comunidad Sagrado Corazón de Jesús';
+        $('metaFechas').textContent = (m.fechas || '') + ' · Hito previo: ' + (m.hitoPrevio || '');
+
+        const rows = [
+          { label: 'Territorio', val: m.territorio },
+          { label: 'Próxima reunión de coordinación', val: m.proximaReunion },
+          { label: 'Participantes', val: m.participantes },
+          { label: 'Acciones pastorales', val: m.accionesPastorales },
+          { label: 'Teléfonos de emergencia', val: telefonos },
+          { label: 'CESFAM / Posta cercana', val: cesfam },
+          { label: 'Financiamiento', val: m.financiamiento }
+        ];
+
+        $('metaGrid').innerHTML = rows.map((r) => `
+          <div class="meta-row">
+            <span class="meta-label">${escapeHtml(r.label)}</span>
+            <span class="meta-val">${escapeHtml(r.val || '—')}</span>
+          </div>
+        `).join('');
+
+        $('editTelefonos').value = telefonos;
+        $('editCesfam').value = cesfam;
+
+        // Rutina diaria
+        $('rutinaList').innerHTML = (d.rutinaDiaria || []).map((item) => `
+          <div class="timeline-row">
+            <div class="time-badge">${escapeHtml(item.horario)}</div>
+            <div>
+              <p class="timeline-title">${escapeHtml(item.actividad)}</p>
+              <p class="timeline-desc">${escapeHtml(item.detalle)}</p>
+            </div>
+          </div>
+        `).join('');
+
+        // Distribución por días
+        $('diasList').innerHTML = (d.distribucionDias || []).map((dia) => `
+          <div style="padding: 10px 0; border-bottom: 1px solid var(--border);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:15px;">${escapeHtml(dia.dia)}</strong>
+              <span class="tag-pill">${escapeHtml(dia.foco)}</span>
+            </div>
+            <p style="margin:5px 0 0; font-size:13.5px; color:var(--ink-muted);">${escapeHtml(dia.detalle)}</p>
+          </div>
+        `).join('');
+
+        renderModulos();
+
+        // Comisiones
+        $('comisionesList').innerHTML = (d.comisiones || []).map((c) => `
+          <div style="padding: 10px 0; border-bottom: 1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:14.5px;">${c.numero}. ${escapeHtml(c.nombre)}</strong>
+              <span class="tag-pill neutral">Encargado: ${escapeHtml(c.encargado)}</span>
+            </div>
+            <p style="margin:4px 0 0; font-size:13px; color:var(--ink-muted);">${escapeHtml(c.responsabilidades)}</p>
+          </div>
+        `).join('');
+
+        // Cronograma previo
+        $('cronogramaList').innerHTML = (d.cronogramaPrevio || []).map((cr) => `
+          <div style="padding: 10px 0; border-bottom: 1px solid var(--border);">
+            <strong style="font-size:14px; color:var(--primary);">${escapeHtml(cr.fecha)}</strong>
+            <p style="margin:4px 0 0; font-size:13.5px; color:var(--ink);">${escapeHtml(cr.entregables)}</p>
+          </div>
+        `).join('');
+      }
+
+      function renderModulos() {
+        const d = state.data;
+        if (!d) return;
+        const pocketOnly = $('pocketOnlyToggle').checked;
+        const items = (d.modulosGuia || []).filter((m) => !pocketOnly || m.esVersionBolsillo);
+
+        $('modulosList').innerHTML = items.map((m) => `
+          <details class="acc" open>
+            <summary>
+              <span>${escapeHtml(m.titulo)}</span>
+              ${m.esVersionBolsillo ? '<span class="tag-pill green">Bolsillo</span>' : '<span class="tag-pill neutral">Completa</span>'}
+            </summary>
+            <div class="acc-body">
+              <p style="margin:0 0 8px; font-size:13.5px; color:var(--ink-muted); font-weight:600;">${escapeHtml(m.resumen)}</p>
+              <p class="reading-text" style="font-size:15px;">${escapeHtml(m.contenido)}</p>
+            </div>
+          </details>
+        `).join('');
+      }
+
+      /* ==================== RENDER VISITA ==================== */
+      function renderVisitaSelector() {
+        const list = (state.data && state.data.situacionesVisita) || [];
+        $('situacionSelect').innerHTML = list.map((s) => `
+          <option value="${escapeHtml(s.id)}">${escapeHtml(s.etiquetaPerfil ? s.etiquetaPerfil + ' — ' + s.titulo : s.titulo)}</option>
+        `).join('');
+
+        if (list.length && !list.some((s) => s.id === state.selectedSituacionId)) {
+          state.selectedSituacionId = list[0].id;
+        }
+        $('situacionSelect').value = state.selectedSituacionId;
+
+        // Esquema puerta a puerta
+        $('puertaSteps').innerHTML = ((state.data && state.data.esquemaPuertaAPuerta) || []).map((st) => `
+          <div style="padding:8px 0; border-bottom:1px solid var(--border);">
+            <strong style="color:var(--primary);">Paso ${st.paso}: ${escapeHtml(st.titulo)}</strong>
+            <p style="margin:3px 0 0; font-size:13.5px; color:var(--ink-muted);">${escapeHtml(st.detalle)}</p>
+          </div>
+        `).join('');
+      }
+
+      function renderVisitaContent() {
+        const list = (state.data && state.data.situacionesVisita) || [];
+        const sit = list.find((s) => s.id === state.selectedSituacionId) || list[0];
+        if (!sit) return;
+
+        $('visitaPerfilBadge').textContent = sit.etiquetaPerfil || sit.perfil;
+        $('visitaCitasWrap').innerHTML = (sit.citasBiblicas || []).map((c) => `
+          <span class="tag-pill gold">📖 ${escapeHtml(c)}</span>
+        `).join('');
+
+        $('visitaTitulo').textContent = sit.titulo;
+        $('visitaOracionInicial').innerHTML = applyPlaceholdersHtml(sit.oracionInicial);
+
+        if (sit.lecturaBreve) {
+          $('visitaLecturaWrap').classList.remove('hidden');
+          $('visitaLectura').innerHTML = applyPlaceholdersHtml(sit.lecturaBreve);
+        } else {
+          $('visitaLecturaWrap').classList.add('hidden');
+        }
+
+        $('visitaReflexion').innerHTML = applyPlaceholdersHtml(sit.reflexion);
+        $('visitaOracionFinal').innerHTML = applyPlaceholdersHtml(sit.oracionFinal);
+      }
+
+      /* ==================== RENDER RITOS, CANCIONERO Y FAQ ==================== */
+      function renderRitos(openItemId) {
+        const d = state.data;
+        if (!d) return;
+        const cat = state.activeRitoCat;
+        const chunks = [];
+
+        if (cat !== 'Cancionero' && cat !== 'FAQ') {
+          const ritos = (d.ritosLiturgia || []).filter((r) => cat === 'Todos' || r.categoria === cat);
+          ritos.forEach((r) => {
+            const isOpen = openItemId === r.id || (cat !== 'Todos' && ritos.length <= 2);
+            chunks.push(`
+              <details class="acc" id="item-${escapeHtml(r.id)}" ${isOpen ? 'open' : ''}>
+                <summary>
+                  <div>
+                    <span class="tag-pill" style="margin-bottom:4px;">${escapeHtml(r.categoria)}</span><br>
+                    <span>${escapeHtml(r.titulo)}</span>
+                  </div>
+                </summary>
+                <div class="acc-body">
+                  <p class="reading-text">${applyPlaceholdersHtml(r.textoCompleto)}</p>
+                </div>
+              </details>
+            `);
+          });
+        }
+
+        if (cat === 'Todos' || cat === 'Cancionero') {
+          (d.cancionero || []).forEach((c) => {
+            const isOpen = openItemId === c.id;
+            chunks.push(`
+              <details class="acc" id="item-${escapeHtml(c.id)}" ${isOpen ? 'open' : ''}>
+                <summary>
+                  <div>
+                    <span class="tag-pill gold" style="margin-bottom:4px;">🎵 ${escapeHtml(c.momento)}</span><br>
+                    <span>${escapeHtml(c.titulo)}</span>
+                  </div>
+                </summary>
+                <div class="acc-body">
+                  <p class="reading-text">${escapeHtml(c.letra)}</p>
+                </div>
+              </details>
+            `);
+          });
+        }
+
+        if (cat === 'Todos' || cat === 'FAQ') {
+          (d.faqFe || []).forEach((f, idx) => {
+            const fid = 'faq_' + idx;
+            const isOpen = openItemId === fid || cat === 'FAQ';
+            chunks.push(`
+              <details class="acc" id="item-${fid}" ${isOpen ? 'open' : ''}>
+                <summary>
+                  <div>
+                    <span class="tag-pill neutral" style="margin-bottom:4px;">❓ FAQ Fe</span><br>
+                    <span>${escapeHtml(f.pregunta)}</span>
+                  </div>
+                </summary>
+                <div class="acc-body">
+                  <p class="reading-text" style="margin-bottom:10px;">${escapeHtml(f.respuestaBreve)}</p>
+                  <span class="tag-pill green">📘 ${escapeHtml(f.referenciaCatecismo)}</span>
+                </div>
+              </details>
+            `);
+          });
+        }
+
+        $('ritosList').innerHTML = chunks.length
+          ? chunks.join('')
+          : '<div class="empty-state">No hay contenidos en esta categoría.</div>';
+
+        if (openItemId) {
+          const target = $('item-' + openItemId);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      /* ==================== REGISTRO CONTACTOS (MÓDULO 6) ==================== */
+      function renderContactos() {
+        const list = state.contactos;
+        const total = list.length;
+        const prioridad = list.filter((c) => c.estadoSeguimiento === 'Prioridad presbítero').length;
+        const pendientes = list.filter((c) => c.estadoSeguimiento === 'Pendiente' || c.estadoSeguimiento === 'Prioridad presbítero').length;
+
+        $('statTotal').textContent = String(total);
+        $('statPrioridad').textContent = String(prioridad);
+        $('statPendientes').textContent = String(pendientes);
+
+        const badge = $('navContactBadge');
+        if (total > 0) {
+          badge.textContent = String(total);
+          badge.style.display = 'inline-flex';
+        } else {
+          badge.style.display = 'none';
+        }
+
+        const fCap = $('filterCapilla').value;
+        const fEst = $('filterEstado').value;
+        const filtered = list.filter((c) => {
+          const okCap = fCap === 'Todas' || c.capilla === fCap;
+          const okEst = fEst === 'Todos' || c.estadoSeguimiento === fEst;
+          return okCap && okEst;
+        });
+
+        if (!filtered.length) {
+          $('contactosList').innerHTML = '<div class="empty-state">Aún no hay fichas registradas con este filtro.<br>Usa el formulario de arriba para guardar visitas sin conexión.</div>';
+          return;
+        }
+
+        $('contactosList').innerHTML = filtered.map((c) => {
+          const cls = c.estadoSeguimiento === 'Prioridad presbítero'
+            ? 'contact-card priority'
+            : (c.estadoSeguimiento === 'Atendido' ? 'contact-card done' : 'contact-card');
+          const statusBadgeClass = c.estadoSeguimiento === 'Prioridad presbítero'
+            ? 'tag-pill'
+            : (c.estadoSeguimiento === 'Atendido' ? 'tag-pill green' : 'tag-pill gold');
+
+          return `
+            <div class="${cls}">
+              <div class="contact-top">
+                <div>
+                  <h4 class="contact-name">${escapeHtml(c.nombres)}</h4>
+                  <div class="contact-meta">${escapeHtml(c.fecha)} · ${escapeHtml(c.capilla)} · Dupla: ${escapeHtml(c.dupla)}</div>
+                </div>
+                <span class="${statusBadgeClass}">${escapeHtml(c.estadoSeguimiento)}</span>
+              </div>
+              <p class="contact-detail"><strong>📍 Dirección:</strong> ${escapeHtml(c.direccion)}</p>
+              ${c.accion ? `<p class="contact-detail"><strong>✝ Acción:</strong> ${escapeHtml(c.accion)}</p>` : ''}
+              ${c.caracteristicas ? `<p class="contact-detail"><strong>🏡 Características:</strong> ${escapeHtml(c.caracteristicas)}</p>` : ''}
+              ${c.necesidadesDetectadas ? `<p class="contact-detail"><strong>🙏 Necesidades:</strong> ${escapeHtml(c.necesidadesDetectadas)}</p>` : ''}
+              <div class="btn-row" style="margin-top:9px;">
+                <button class="btn btn-secondary btn-sm" type="button" data-edit-contacto="${escapeHtml(c.id)}">Editar</button>
+                <button class="btn btn-danger" type="button" data-del-contacto="${escapeHtml(c.id)}">Eliminar</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function resetContactoForm() {
+        $('cId').value = '';
+        $('cDireccion').value = '';
+        $('cNombres').value = '';
+        $('cCaracteristicas').value = '';
+        $('cNecesidades').value = '';
+        $('cEstado').value = 'Pendiente';
+        $('formRegistroTitle').textContent = 'Nueva Ficha de Contacto (M6)';
+        $('saveContactoBtn').textContent = '💾 Guardar Contacto Offline';
+        $('cancelEditContactoBtn').classList.add('hidden');
+      }
+
+      function csvCell(value) {
+        const s = String(value == null ? '' : value).replace(/\r?\n/g, ' ');
+        if (/[",;]/.test(s)) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      function exportContactosCsv() {
+        if (!state.contactos.length) {
+          showToast('No hay contactos para exportar todavía.');
+          return;
+        }
+        const headers = [
+          'Id', 'Fecha', 'Capilla', 'Dupla', 'Accion', 'Direccion',
+          'Nombres', 'Caracteristicas', 'NecesidadesDetectadas', 'EstadoSeguimiento'
+        ];
+        const lines = [headers.join(',')];
+        state.contactos.forEach((c) => {
+          lines.push([
+            c.id, c.fecha, c.capilla, c.dupla, c.accion || '',
+            c.direccion, c.nombres, c.caracteristicas || '',
+            c.necesidadesDetectadas || '', c.estadoSeguimiento
+          ].map(csvCell).join(','));
+        });
+
+        // UTF-8 con BOM para abrir con tildes correctas en Excel y VB.NET
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        downloadBlob(blob, 'contactos_mision_algarrobo_2027.csv');
+        showToast('CSV exportado (' + state.contactos.length + ' fichas)');
+      }
+
+      function exportContactosJson() {
+        if (!state.contactos.length) {
+          showToast('No hay contactos para respaldar.');
+          return;
+        }
+        const blob = new Blob([JSON.stringify(state.contactos, null, 2)], { type: 'application/json;charset=utf-8;' });
+        downloadBlob(blob, 'respaldo_contactos_mision_2027.json');
+        showToast('Respaldo JSON descargado');
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      async function copySummary() {
+        if (!state.contactos.length) {
+          showToast('No hay contactos para resumir.');
+          return;
+        }
+        const lines = [
+          '📋 RESUMEN FICHAS MISIÓN ALGARROBO NORTE 2027 (' + state.contactos.length + ')',
+          '----------------------------------------'
+        ];
+        state.contactos.forEach((c, i) => {
+          lines.push(
+            `${i + 1}. [${c.capilla} · ${c.fecha}] ${c.nombres} (${c.direccion}) — Estado: ${c.estadoSeguimiento}` +
+            (c.necesidadesDetectadas ? ` | Necesidades: ${c.necesidadesDetectadas}` : '') +
+            ` | Dupla: ${c.dupla}`
+          );
+        });
+        const text = lines.join('\n');
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('Resumen copiado al portapapeles');
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('Resumen copiado');
+        }
+      }
+
+      function parseCsvLine(line) {
+        const out = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"' && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cur += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              out.push(cur);
+              cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+        }
+        out.push(cur);
+        return out;
+      }
+
+      function handleImportFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const raw = String(reader.result || '').replace(/^\uFEFF/, '').trim();
+            let imported = [];
+            if (file.name.toLowerCase().endsWith('.json')) {
+              const parsed = JSON.parse(raw);
+              if (!Array.isArray(parsed)) throw new Error('JSON inválido');
+              imported = parsed;
+            } else {
+              const lines = raw.split(/\r?\n/).filter(Boolean);
+              if (lines.length < 2) throw new Error('CSV vacío');
+              for (let i = 1; i < lines.length; i++) {
+                const cols = parseCsvLine(lines[i]);
+                if (cols.length < 7) continue;
+                imported.push({
+                  id: cols[0] || ('imp_' + Date.now() + '_' + i),
+                  fecha: cols[1] || 'Miércoles 27/01/2027',
+                  capilla: cols[2] || 'Comunidad 1',
+                  dupla: cols[3] || '',
+                  accion: cols[4] || 'Visita puerta a puerta',
+                  direccion: cols[5] || '',
+                  nombres: cols[6] || '',
+                  caracteristicas: cols[7] || '',
+                  necesidadesDetectadas: cols[8] || '',
+                  estadoSeguimiento: cols[9] || 'Pendiente'
+                });
+              }
+            }
+            const existingIds = new Set(state.contactos.map((c) => c.id));
+            let added = 0;
+            imported.forEach((item) => {
+              if (!item || !item.nombres) return;
+              const id = item.id || ('imp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+              if (!existingIds.has(id)) {
+                state.contactos.unshift(Object.assign({}, item, { id }));
+                existingIds.add(id);
+                added++;
+              }
+            });
+            saveContactos();
+            renderContactos();
+            showToast('Se importaron ' + added + ' fichas nuevas');
+          } catch (err) {
+            showToast('No se pudo importar el archivo.');
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      /* ==================== BÚSQUEDA GLOBAL OFFLINE ==================== */
+      function runGlobalSearch(query) {
+        const q = query.trim().toLowerCase();
+        const box = $('searchResults');
+        $('searchClear').style.display = q ? 'inline-flex' : 'none';
+
+        if (q.length < 2 || !state.data) {
+          box.classList.remove('open');
+          box.innerHTML = '';
+          return;
+        }
+
+        const results = [];
+        const d = state.data;
+
+        (d.situacionesVisita || []).forEach((s) => {
+          const hay = [s.titulo, s.etiquetaPerfil, (s.citasBiblicas || []).join(' '), s.oracionInicial, s.reflexion, s.oracionFinal].join(' ').toLowerCase();
+          if (hay.includes(q)) {
+            results.push({
+              badge: 'Visita',
+              title: s.titulo,
+              snippet: (s.citasBiblicas || []).join(' · '),
+              action: () => {
+                state.selectedSituacionId = s.id;
+                $('situacionSelect').value = s.id;
+                renderVisitaContent();
+                switchTab('visita');
+              }
+            });
+          }
+        });
+
+        (d.ritosLiturgia || []).forEach((r) => {
+          const hay = (r.titulo + ' ' + r.categoria + ' ' + r.textoCompleto).toLowerCase();
+          if (hay.includes(q)) {
+            results.push({
+              badge: 'Rito · ' + r.categoria,
+              title: r.titulo,
+              snippet: r.textoCompleto.slice(0, 90) + '...',
+              action: () => {
+                setRitoCat(r.categoria);
+                switchTab('ritos');
+                renderRitos(r.id);
+              }
+            });
+          }
+        });
+
+        (d.cancionero || []).forEach((c) => {
+          const hay = (c.titulo + ' ' + c.momento + ' ' + c.letra).toLowerCase();
+          if (hay.includes(q)) {
+            results.push({
+              badge: 'Cancionero',
+              title: c.titulo,
+              snippet: c.momento,
+              action: () => {
+                setRitoCat('Cancionero');
+                switchTab('ritos');
+                renderRitos(c.id);
+              }
+            });
+          }
+        });
+
+        (d.faqFe || []).forEach((f, idx) => {
+          const hay = (f.pregunta + ' ' + f.respuestaBreve + ' ' + f.referenciaCatecismo).toLowerCase();
+          if (hay.includes(q)) {
+            results.push({
+              badge: 'FAQ Fe',
+              title: f.pregunta,
+              snippet: f.referenciaCatecismo,
+              action: () => {
+                setRitoCat('FAQ');
+                switchTab('ritos');
+                renderRitos('faq_' + idx);
+              }
+            });
+          }
+        });
+
+        (d.rutinaDiaria || []).forEach((rt) => {
+          const hay = (rt.horario + ' ' + rt.actividad + ' ' + rt.detalle).toLowerCase();
+          if (hay.includes(q)) {
+            results.push({
+              badge: 'Horario · ' + rt.horario,
+              title: rt.actividad,
+              snippet: rt.detalle,
+              action: () => {
+                switchInicioSub('rutina');
+                switchTab('inicio');
+              }
+            });
+          }
+        });
+
+        (d.modulosGuia || []).forEach((m) => {
+          const hay = (m.titulo + ' ' + m.resumen + ' ' + m.contenido).toLowerCase();
+          if (hay.includes(q)) {
+            results.push({
+              badge: 'Módulo',
+              title: m.titulo,
+              snippet: m.resumen,
+              action: () => {
+                $('pocketOnlyToggle').checked = false;
+                renderModulos();
+                switchInicioSub('modulos');
+                switchTab('inicio');
+              }
+            });
+          }
+        });
+
+        state.contactos.forEach((c) => {
+          const hay = [c.nombres, c.direccion, c.capilla, c.dupla, c.necesidadesDetectadas].join(' ').toLowerCase();
+          if (hay.includes(q)) {
+            results.push({
+              badge: 'Contacto M6 · ' + c.capilla,
+              title: c.nombres,
+              snippet: c.direccion + ' · ' + c.estadoSeguimiento,
+              action: () => {
+                switchTab('registro');
+              }
+            });
+          }
+        });
+
+        if (!results.length) {
+          box.innerHTML = '<div class="empty-state" style="padding:14px;">Sin resultados offline para "' + escapeHtml(query) + '".</div>';
+        } else {
+          box.innerHTML = results.slice(0, 12).map((res, idx) => `
+            <button type="button" class="search-item" data-search-idx="${idx}">
+              <span class="search-badge">${escapeHtml(res.badge)}</span>
+              <span class="search-item-title">${escapeHtml(res.title)}</span>
+              <span class="search-item-snippet">${escapeHtml(res.snippet)}</span>
+            </button>
+          `).join('');
+          box._actions = results.slice(0, 12).map((r) => r.action);
+        }
+        box.classList.add('open');
+      }
+
+      /* ==================== NAVIGATION ==================== */
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.tab-panel').forEach((p) => {
+          p.classList.toggle('active', p.id === 'tab-' + tabName);
+        });
+        document.querySelectorAll('.nav-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tab === tabName);
+        });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function switchInicioSub(subName) {
+        state.activeInicioSub = subName;
+        document.querySelectorAll('[data-inicio-sub]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.inicioSub === subName);
+        });
+        ['rutina', 'modulos', 'comisiones'].forEach((k) => {
+          $('inicio-sub-' + k).classList.toggle('hidden', k !== subName);
+        });
+      }
+
+      function setRitoCat(cat) {
+        state.activeRitoCat = cat;
+        document.querySelectorAll('[data-rito-cat]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.ritoCat === cat);
+        });
+        renderRitos();
+      }
+
+      /* ==================== EVENTS & SERVICE WORKER ==================== */
+      function updateNetworkBadge() {
+        const pill = $('offlineStatus');
+        const txt = $('offlineStatusText');
+        if (navigator.onLine) {
+          pill.classList.remove('is-offline');
+          txt.textContent = 'Offline listo';
+        } else {
+          pill.classList.add('is-offline');
+          txt.textContent = 'Modo avión';
+        }
+      }
+
+      function registerServiceWorker() {
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          navigator.serviceWorker.register('./sw.js')
+            .then(() => {
+              updateNetworkBadge();
+            })
+            .catch((err) => console.warn('SW no registrado:', err));
+        }
+      }
+
+      function bindEvents() {
+        // Bottom nav
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Inicio sub-tabs
+        document.querySelectorAll('[data-inicio-sub]').forEach((btn) => {
+          btn.addEventListener('click', () => switchInicioSub(btn.dataset.inicioSub));
+        });
+
+        $('pocketOnlyToggle').addEventListener('change', renderModulos);
+
+        // Local emergency edit
+        $('toggleEditLocalBtn').addEventListener('click', () => {
+          $('localEmergenciasForm').classList.toggle('hidden');
+        });
+        $('cancelEditLocalBtn').addEventListener('click', () => {
+          $('localEmergenciasForm').classList.add('hidden');
+        });
+        $('localEmergenciasForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.localMeta = {
+            telefonosEmergencia: $('editTelefonos').value.trim(),
+            cesfamPosta: $('editCesfam').value.trim()
+          };
+          try {
+            localStorage.setItem(STORAGE_KEYS.localMeta, JSON.stringify(state.localMeta));
+          } catch (_) {}
+          $('localEmergenciasForm').classList.add('hidden');
+          renderInicio();
+          showToast('Datos de emergencia guardados en tu teléfono');
+        });
+
+        // Visita controls
+        $('situacionSelect').addEventListener('change', (e) => {
+          state.selectedSituacionId = e.target.value;
+          renderVisitaContent();
+        });
+        $('familiaInput').addEventListener('input', (e) => {
+          state.familiaNombre = e.target.value;
+          renderVisitaContent();
+          renderRitos();
+        });
+        $('personaInput').addEventListener('input', (e) => {
+          state.personaNombre = e.target.value;
+          renderVisitaContent();
+          renderRitos();
+        });
+        $('clearNamesBtn').addEventListener('click', () => {
+          state.familiaNombre = '';
+          state.personaNombre = '';
+          $('familiaInput').value = '';
+          $('personaInput').value = '';
+          renderVisitaContent();
+          renderRitos();
+        });
+        $('togglePuertaBtn').addEventListener('click', () => {
+          $('puertaCard').classList.toggle('hidden');
+        });
+
+        // Font controls (A- / A+)
+        document.querySelectorAll('[data-font-delta]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const delta = parseInt(btn.dataset.fontDelta, 10);
+            state.fontSize = Math.max(14, Math.min(28, state.fontSize + delta));
+            applyFontSize();
+          });
+        });
+
+        // Jump from Visita to Registro M6 with pre-filled values
+        $('goToRegistroFromVisitaBtn').addEventListener('click', () => {
+          resetContactoForm();
+          const fam = state.familiaNombre.trim();
+          const per = state.personaNombre.trim();
+          if (fam || per) {
+            $('cNombres').value = fam && per ? ('Familia ' + fam + ' (' + per + ')') : (fam ? 'Familia ' + fam : per);
+          }
+          if (state.selectedSituacionId === 'enfermos') {
+            $('cAccion').value = 'Acompañamiento a enfermo';
+            $('cEstado').value = 'Prioridad presbítero';
+          } else if (state.selectedSituacionId === 'duelo') {
+            $('cAccion').value = 'Acompañamiento en duelo';
+          } else if (state.selectedSituacionId === 'zaqueo_hogar') {
+            $('cAccion').value = 'Bendición de hogar';
+          }
+          switchTab('registro');
+          $('cDireccion').focus();
+          showToast('Completa la dirección y guarda la ficha');
+        });
+
+        // Ritos filter chips
+        document.querySelectorAll('[data-rito-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => setRitoCat(btn.dataset.ritoCat));
+        });
+
+        // Quick need tags in M6
+        $('needQuickTags').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-need]');
+          if (!btn) return;
+          const need = btn.dataset.need;
+          const field = $('cNecesidades');
+          const cur = field.value.trim();
+          if (!cur.toLowerCase().includes(need.toLowerCase())) {
+            field.value = cur ? (cur + '; ' + need) : need;
+          }
+          if (need.includes('Unción') || need.includes('Comunión') || need.includes('Enfermo')) {
+            $('cEstado').value = 'Prioridad presbítero';
+          }
+        });
+
+        // Submit contact M6
+        $('contactoForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = $('cId').value.trim();
+          const dupla = $('cDupla').value.trim();
+          const record = {
+            id: editId || ('M6-' + Date.now()),
+            fecha: $('cFecha').value,
+            capilla: $('cCapilla').value,
+            dupla: dupla,
+            accion: $('cAccion').value,
+            direccion: $('cDireccion').value.trim(),
+            nombres: $('cNombres').value.trim(),
+            caracteristicas: $('cCaracteristicas').value.trim(),
+            necesidadesDetectadas: $('cNecesidades').value.trim(),
+            estadoSeguimiento: $('cEstado').value
+          };
+
+          if (!record.nombres || !record.direccion || !record.dupla) {
+            showToast('Completa Dupla, Dirección y Nombres.');
+            return;
+          }
+
+          try {
+            localStorage.setItem(STORAGE_KEYS.lastDupla, dupla);
+          } catch (_) {}
+
+          if (editId) {
+            const idx = state.contactos.findIndex((c) => c.id === editId);
+            if (idx >= 0) state.contactos[idx] = record;
+            showToast('Ficha actualizada offline');
+          } else {
+            state.contactos.unshift(record);
+            showToast('Ficha guardada offline');
+          }
+
+          saveContactos();
+          resetContactoForm();
+          renderContactos();
+        });
+
+        $('cancelEditContactoBtn').addEventListener('click', resetContactoForm);
+
+        // Edit / delete contacts
+        $('contactosList').addEventListener('click', (e) => {
+          const editBtn = e.target.closest('[data-edit-contacto]');
+          if (editBtn) {
+            const item = state.contactos.find((c) => c.id === editBtn.dataset.editContacto);
+            if (!item) return;
+            $('cId').value = item.id;
+            $('cFecha').value = item.fecha;
+            $('cCapilla').value = item.capilla;
+            $('cDupla').value = item.dupla;
+            $('cAccion').value = item.accion || 'Visita puerta a puerta';
+            $('cDireccion').value = item.direccion;
+            $('cNombres').value = item.nombres;
+            $('cCaracteristicas').value = item.caracteristicas || '';
+            $('cNecesidades').value = item.necesidadesDetectadas || '';
+            $('cEstado').value = item.estadoSeguimiento || 'Pendiente';
+            $('formRegistroTitle').textContent = 'Editar Ficha de Contacto';
+            $('saveContactoBtn').textContent = '💾 Actualizar Ficha';
+            $('cancelEditContactoBtn').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+
+          const delBtn = e.target.closest('[data-del-contacto]');
+          if (delBtn) {
+            const id = delBtn.dataset.delContacto;
+            if (confirm('¿Eliminar esta ficha de contacto de forma permanente?')) {
+              state.contactos = state.contactos.filter((c) => c.id !== id);
+              saveContactos();
+              renderContactos();
+              showToast('Ficha eliminada');
+            }
+          }
+        });
+
+        $('filterCapilla').addEventListener('change', renderContactos);
+        $('filterEstado').addEventListener('change', renderContactos);
+
+        $('exportCsvBtn').addEventListener('click', exportContactosCsv);
+        $('exportJsonBtn').addEventListener('click', exportContactosJson);
+        $('copySummaryBtn').addEventListener('click', copySummary);
+        $('importFileInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleImportFile(file);
+          e.target.value = '';
+        });
+
+        // Global search
+        $('globalSearch').addEventListener('input', (e) => runGlobalSearch(e.target.value));
+        $('searchClear').addEventListener('click', () => {
+          $('globalSearch').value = '';
+          runGlobalSearch('');
+          $('globalSearch').focus();
+        });
+        $('searchResults').addEventListener('click', (e) => {
+          const item = e.target.closest('[data-search-idx]');
+          if (!item) return;
+          const idx = parseInt(item.dataset.searchIdx, 10);
+          const actions = $('searchResults')._actions || [];
+          if (actions[idx]) actions[idx]();
+          $('searchResults').classList.remove('open');
+        });
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('.search-wrap')) {
+            $('searchResults').classList.remove('open');
+          }
+        });
+
+        // Network status & PWA install prompt
+        window.addEventListener('online', updateNetworkBadge);
+        window.addEventListener('offline', updateNetworkBadge);
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          state.deferredInstallPrompt = e;
+          $('installBtn').style.display = 'inline-block';
+        });
+        $('installBtn').addEventListener('click', async () => {
+          if (!state.deferredInstallPrompt) return;
+          state.deferredInstallPrompt.prompt();
+          await state.deferredInstallPrompt.userChoice;
+          state.deferredInstallPrompt = null;
+          $('installBtn').style.display = 'none';
+        });
+      }
+
+      async function init() {
+        loadLocalPrefs();
+        bindEvents();
+        updateNetworkBadge();
+        await loadMissionData();
+        renderInicio();
+        renderVisitaSelector();
+        renderVisitaContent();
+        renderRitos();
+        renderContactos();
+        registerServiceWorker();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

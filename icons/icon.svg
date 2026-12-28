@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#991B1B"/>
+      <stop offset="100%" stop-color="#7F1D1D"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#FDE68A" stroke-width="10" opacity="0.45"/>
+  <!-- Corazón estilizado -->
+  <path d="M256 410 C256 410 120 318 120 218 C120 162 164 126 212 126 C236 126 249 138 256 152 C263 138 276 126 300 126 C348 126 392 162 392 218 C392 318 256 410 256 410 Z" fill="#FFFFFF" opacity="0.16"/>
+  <!-- Cruz misionera -->
+  <rect x="234" y="96" width="44" height="320" rx="16" fill="#FFFFFF"/>
+  <rect x="148" y="182" width="216" height="44" rx="16" fill="#FFFFFF"/>
+  <!-- Destello dorado en el centro -->
+  <circle cx="256" cy="204" r="18" fill="#F59E0B"/>
+</svg>

@@ -1,0 +1,32 @@
+{
+  "name": "Guía Misionera · Algarrobo Norte 2027",
+  "short_name": "Misión 2027",
+  "description": "Guía misionera católica 100% offline — Comunidad Sagrado Corazón de Jesús, Salida Misionera Verano 2027 en Algarrobo Norte.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#991B1B",
+  "lang": "es-CL",
+  "categories": ["lifestyle", "books", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
