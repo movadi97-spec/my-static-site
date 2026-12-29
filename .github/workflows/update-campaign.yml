@@ -13,24 +13,41 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feature/configuracion-separada
+          ref: main
 
       - name: Write campaign JSON
         env:
           CAMPAIGN_JSON: ${{ toJSON(github.event.client_payload.campaignJson) }}
-          DATA_PATH: ${{ github.event.client_payload.filePath || 'Data/contenido_mision.json' }}
         run: |
           python3 - <<'PY'
           import json
           import os
           from pathlib import Path
 
-          data_path = Path(os.environ["DATA_PATH"])
-          if data_path.is_absolute() or ".." in data_path.parts:
-              raise SystemExit("Ruta de archivo no permitida")
-
           campaign = json.loads(os.environ["CAMPAIGN_JSON"])
-          data_path.parent.mkdir(parents=True, exist_ok=True)
+          if not isinstance(campaign, dict):
+              raise SystemExit("La campaña debe ser un objeto JSON")
+          if not isinstance(campaign.get("meta"), dict):
+              raise SystemExit("Falta el objeto meta")
+          if not isinstance(campaign["meta"].get("capillas"), list):
+              raise SystemExit("meta.capillas debe ser una lista")
+          required_lists = (
+              "esquemaPuertaAPuerta",
+              "rutinaDiaria",
+              "distribucionDias",
+              "comisiones",
+              "cronogramaPrevio",
+              "modulosGuia",
+              "situacionesVisita",
+              "ritosLiturgia",
+              "cancionero",
+              "faqFe",
+          )
+          for key in required_lists:
+              if not isinstance(campaign.get(key), list):
+                  raise SystemExit(f"Falta la lista {key}")
+
+          data_path = Path("Data/contenido_mision.json")
           data_path.write_text(json.dumps(campaign, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
 
@@ -38,10 +55,10 @@ jobs:
         run: |
           git config user.name "Campaign Config Bot"
           git config user.email "campaign-config-bot@users.noreply.github.com"
-          git add "${{ github.event.client_payload.filePath || 'Data/contenido_mision.json' }}"
+          git add Data/contenido_mision.json
           if git diff --cached --quiet; then
             echo "No hay cambios"
             exit 0
           fi
           git commit -m "Update campaign configuration"
-          git push origin HEAD:feature/configuracion-separada
+          git push origin HEAD:main
