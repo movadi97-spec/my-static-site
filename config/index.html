@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuración de campaña</title>
+  <style>
+    :root { color-scheme: light; --primary:#991B1B; --ink:#111827; --muted:#64748B; --border:#CBD5E1; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#F8FAFC; color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+    main { max-width:980px; margin:0 auto; padding:18px; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
+    h1 { margin:0; font-size:22px; }
+    .card { background:white; border:1px solid #E2E8F0; border-radius:12px; padding:15px; margin-bottom:12px; }
+    .label { display:block; font-weight:700; margin-bottom:6px; }
+    textarea { width:100%; min-height:520px; resize:vertical; border:1.5px solid var(--border); border-radius:10px; padding:12px; font:13px/1.5 Consolas,"Courier New",monospace; }
+    input { width:100%; border:1.5px solid var(--border); border-radius:8px; padding:9px 10px; font:14px system-ui,sans-serif; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    button, .file-label { border:0; border-radius:8px; padding:9px 12px; font-weight:700; cursor:pointer; background:#E2E8F0; color:var(--ink); }
+    button.primary { background:var(--primary); color:white; }
+    button:disabled { opacity:.55; cursor:wait; }
+    .hidden { display:none; }
+    .pending { margin-top:8px; }
+    .pending-item { border-bottom:1px solid #E2E8F0; padding:9px 0; }
+    .pending-item:last-child { border-bottom:0; }
+    .path { color:var(--muted); font:12px Consolas,"Courier New",monospace; margin-bottom:5px; overflow-wrap:anywhere; }
+    .notice { color:var(--muted); font-size:13px; margin:8px 0 0; }
+    .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#111827; color:white; border-radius:999px; padding:10px 16px; opacity:0; transition:.2s; pointer-events:none; }
+    .toast.show { opacity:1; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <h1>Configuración de campaña</h1>
+      <button id="oauthBtn" type="button">Conectar GitHub</button>
+    </div>
+
+    <section class="card">
+      <strong>Campos pendientes</strong>
+      <div id="pendingFields" class="pending"></div>
+    </section>
+
+    <section class="card">
+      <label class="label" for="jsonEditor">Contenido completo JSON</label>
+      <textarea id="jsonEditor" spellcheck="false"></textarea>
+      <p class="notice" id="statusText">Carga el JSON publicado o importa una configuración desde tu dispositivo.</p>
+      <div class="actions">
+        <button id="saveLocalBtn" class="primary" type="button">Guardar y validar</button>
+        <button id="publishBtn" type="button">Publicar en GitHub</button>
+        <button id="downloadBtn" type="button">Descargar JSON</button>
+        <label class="file-label" for="importInput">Importar JSON</label>
+        <input id="importInput" class="hidden" type="file" accept=".json,application/json">
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    (function () {
+      const state = { config: null, data: null };
+      const $ = (id) => document.getElementById(id);
+
+      function toast(message) {
+        $('toast').textContent = message;
+        $('toast').classList.add('show');
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+      }
+
+      function escapeHtml(value) {
+        return String(value || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      }
+
+      function validate(data) {
+        if (!data || typeof data !== 'object' || Array.isArray(data)) return 'El contenido debe ser un objeto JSON.';
+        if (!data.meta || typeof data.meta !== 'object') return 'Falta el objeto meta.';
+        const sections = ['esquemaPuertaAPuerta','rutinaDiaria','distribucionDias','comisiones','cronogramaPrevio','modulosGuia','situacionesVisita','ritosLiturgia','cancionero','faqFe'];
+        for (const section of sections) if (!Array.isArray(data[section])) return 'Falta la lista ' + section + '.';
+        if (!Array.isArray(data.meta.capillas)) return 'meta.capillas debe ser una lista.';
+        return '';
+      }
+
+      function findPending(value, path, output) {
+        const pattern = /\bpor definir\b|\bpor confirmar\b|\bpor estimar\b|\bpor completar\b|^\s*pendiente\s*$/i;
+        if (typeof value === 'string' && pattern.test(value)) output.push({ path, value });
+        else if (Array.isArray(value)) value.forEach((item, index) => findPending(item, path.concat(index), output));
+        else if (value && typeof value === 'object') Object.keys(value).forEach((key) => findPending(value[key], path.concat(key), output));
+      }
+
+      function formatPath(path) {
+        return path.reduce((label, part) => label + (typeof part === 'number' ? '[' + part + ']' : (label ? '.' : '') + part), '');
+      }
+
+      function renderPending(data) {
+        const pending = [];
+        findPending(data, [], pending);
+        $('pendingFields').innerHTML = pending.length ? pending.map((item, index) => `
+          <div class="pending-item">
+            <div class="path">${escapeHtml(formatPath(item.path))}</div>
+            ${item.value.length > 120
+              ? `<textarea data-pending="${index}" style="min-height:80px">${escapeHtml(item.value)}</textarea>`
+              : `<input data-pending="${index}" value="${escapeHtml(item.value)}">`}
+          </div>
+        `).join('') : '<span class="notice">No hay campos pendientes detectados.</span>';
+        $('pendingFields')._pending = pending;
+      }
+
+      function readEditor() {
+        try {
+          return JSON.parse($('jsonEditor').value);
+        } catch (error) {
+          toast('JSON inválido: ' + error.message);
+          return null;
+        }
+      }
+
+      function applyPendingFields(data) {
+        const pending = $('pendingFields')._pending || [];
+        document.querySelectorAll('[data-pending]').forEach((input) => {
+          const index = Number(input.dataset.pending);
+          const path = pending[index].path;
+          let parent = data;
+          for (let i = 0; i < path.length - 1; i++) parent = parent[path[i]];
+          parent[path[path.length - 1]] = input.value;
+        });
+        $('jsonEditor').value = JSON.stringify(data, null, 2);
+      }
+
+      async function loadConfig() {
+        const response = await fetch('./app-config.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error('No se pudo cargar app-config.json');
+        state.config = await response.json();
+      }
+
+      async function loadPublishedData() {
+        try {
+          const response = await fetch('../Data/contenido_mision.json', { cache: 'no-store' });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          state.data = await response.json();
+        } catch (error) {
+          state.data = null;
+          throw error;
+        }
+        const error = validate(state.data);
+        if (error) throw new Error(error);
+        $('jsonEditor').value = JSON.stringify(state.data, null, 2);
+        renderPending(state.data);
+        $('statusText').textContent = 'Contenido publicado cargado desde ' + state.config.owner + '/' + state.config.repo + '.';
+      }
+
+      $('pendingFields').addEventListener('change', () => {
+        let data = readEditor();
+        if (data) applyPendingFields(data);
+        renderPending(data);
+      });
+
+      $('saveLocalBtn').addEventListener('click', () => {
+        const data = readEditor();
+        if (!data) return;
+        applyPendingFields(data);
+        const candidate = readEditor();
+        const error = validate(candidate);
+        if (error) return toast('Configuración no válida: ' + error);
+        state.data = candidate;
+        renderPending(candidate);
+        localStorage.setItem('mision_campaign_config_editor_v1', JSON.stringify(candidate));
+        toast('Configuración validada y guardada en este navegador');
+      });
+
+      $('downloadBtn').addEventListener('click', () => {
+        const data = readEditor();
+        if (!data) return;
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'contenido_campana.json';
+        link.click();
+        URL.revokeObjectURL(url);
+      });
+
+      $('importInput').addEventListener('change', (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result));
+            const error = validate(data);
+            if (error) return toast('Configuración no válida: ' + error);
+            state.data = data;
+            $('jsonEditor').value = JSON.stringify(data, null, 2);
+            renderPending(data);
+            toast('Archivo importado');
+          } catch (error) {
+            toast('No se pudo importar el JSON: ' + error.message);
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+        event.target.value = '';
+      });
+
+      $('oauthBtn').addEventListener('click', () => {
+        if (!state.config.oauthProxyUrl) return toast('OAuth pendiente: configura oauthProxyUrl con el endpoint seguro.');
+        const params = new URLSearchParams({
+          action: 'authorize',
+          owner: state.config.owner,
+          repo: state.config.repo,
+          branch: state.config.branch,
+          return: location.href
+        });
+        location.href = state.config.oauthProxyUrl + '?' + params.toString();
+      });
+
+      $('publishBtn').addEventListener('click', async () => {
+        if (!state.config.oauthProxyUrl) return toast('Publicación pendiente: falta el endpoint seguro OAuth.');
+        const data = readEditor();
+        if (!data) return;
+        const error = validate(data);
+        if (error) return toast('Configuración no válida: ' + error);
+        $('publishBtn').disabled = true;
+        try {
+          const response = await fetch(state.config.oauthProxyUrl + '?action=publish', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+              owner: state.config.owner,
+              repo: state.config.repo,
+              branch: state.config.branch,
+              filePath: state.config.dataPath,
+              campaignJson: data
+            })
+          });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          toast('Cambio enviado a GitHub');
+        } catch (error) {
+          toast('No se pudo publicar: ' + error.message);
+        } finally {
+          $('publishBtn').disabled = false;
+        }
+      });
+
+      (async () => {
+        try {
+          await loadConfig();
+          await loadPublishedData();
+        } catch (error) {
+          toast(error.message);
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>

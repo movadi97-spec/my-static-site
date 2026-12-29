@@ -1,9 +1,11 @@
-const CACHE_NAME = 'mision-algarrobo-2027-v1';
+const CACHE_NAME = 'mision-algarrobo-2027-v5';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.json',
+  './config/index.html',
+  './config/app-config.json',
   './Data/contenido_mision.json',
   './Data/contenido_mision.js',
   './icons/icon-192.png',

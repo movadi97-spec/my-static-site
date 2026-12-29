@@ -1,5 +1,6 @@
 window.MISION_DATA_FALLBACK = {
   "meta": {
+    "nombreMision": "Misión Algarrobo Norte 2027",
     "comunidad": "Comunidad Sagrado Corazón de Jesús",
     "territorio": "Algarrobo Norte (3 comunidades con capillas sin presbítero permanente: Comunidad 1, Comunidad 2 y Comunidad 3)",
     "fechas": "Martes 26 al sábado 30 de enero de 2027",

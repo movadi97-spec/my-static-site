@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Guía Misionera · Algarrobo Norte 2027</title>
+  <title>Guía Misionera · Misiones de Verano</title>
   <meta name="description" content="App misionera 100% offline — Comunidad Sagrado Corazón de Jesús, Salida Misionera Verano 2027 en Algarrobo Norte.">
   <meta name="theme-color" content="#991B1B">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -512,6 +512,43 @@
       min-height: 76px;
     }
 
+    .campaign-json {
+      min-height: 320px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      tab-size: 2;
+    }
+
+    .update-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pending-field {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pending-field:last-child {
+      border-bottom: none;
+    }
+
+    .pending-path {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--ink-muted);
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -843,14 +880,14 @@
     .nav-btn {
       background: transparent;
       border: none;
-      padding: 9px 4px 8px;
+      padding: 9px 2px 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 3px;
       color: var(--ink-muted);
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       position: relative;
@@ -955,12 +992,13 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">✝</div>
         <div class="brand-text">
-          <h1 class="brand-title">Misión Algarrobo Norte 2027</h1>
-          <p class="brand-sub">Comunidad Sagrado Corazón de Jesús</p>
+          <h1 class="brand-title" id="campaignTitle">Misión Algarrobo Norte 2027</h1>
+          <p class="brand-sub" id="campaignSubtitle">Comunidad Sagrado Corazón de Jesús</p>
         </div>
       </div>
       <div class="status-group">
         <button id="installBtn" class="install-btn" type="button">Instalar</button>
+        <button id="updateCampaignBtn" class="update-btn" type="button" title="Buscar cambios publicados en GitHub">Actualizar</button>
         <span id="offlineStatus" class="status-pill" title="Estado de disponibilidad sin conexión">
           <span class="status-dot"></span>
           <span id="offlineStatusText">Offline listo</span>
@@ -1026,11 +1064,11 @@
 
       <div id="inicio-sub-rutina">
         <div class="card">
-          <h3 class="card-title" style="margin-bottom: 8px;">⏰ Rutina Diaria Base (26 al 30 de enero)</h3>
+          <h3 class="card-title" id="routineTitle" style="margin-bottom: 8px;">⏰ Rutina Diaria Base</h3>
           <div id="rutinaList"></div>
         </div>
         <div class="card">
-          <h3 class="card-title" style="margin-bottom: 10px;">📅 Distribución por Día (3 Comunidades)</h3>
+          <h3 class="card-title" id="daysTitle" style="margin-bottom: 10px;">📅 Distribución por Día</h3>
           <div id="diasList"></div>
         </div>
       </div>
@@ -1302,6 +1340,7 @@
         <div id="contactosList"></div>
       </div>
     </section>
+
   </main>
 
   <nav class="bottom-nav" aria-label="Navegación principal">
@@ -1338,11 +1377,13 @@
         contactos: 'mision_algarrobo_2027_contactos_v1',
         fontSize: 'mision_algarrobo_2027_fontsize_v1',
         lastDupla: 'mision_algarrobo_2027_last_dupla_v1',
-        localMeta: 'mision_algarrobo_2027_local_meta_v1'
+        localMeta: 'mision_algarrobo_2027_local_meta_v1',
+        campaignData: 'mision_campaign_data_v1'
       };
 
       const state = {
         data: null,
+        defaultData: null,
         activeTab: 'inicio',
         activeInicioSub: 'rutina',
         activeRitoCat: 'Todos',
@@ -1429,19 +1470,78 @@
       }
 
       async function loadMissionData() {
+        let bundledData = null;
         try {
           const resp = await fetch('./Data/contenido_mision.json', { cache: 'no-cache' });
           if (resp.ok) {
-            state.data = await resp.json();
-            return;
+            bundledData = await resp.json();
           }
         } catch (_) {
           // Fallback cuando se abre directo con file:// o primer arranque sin red
         }
-        if (window.MISION_DATA_FALLBACK) {
-          state.data = window.MISION_DATA_FALLBACK;
-        } else {
+        if (!bundledData && window.MISION_DATA_FALLBACK) {
+          bundledData = window.MISION_DATA_FALLBACK;
+        }
+        if (!bundledData) {
           showToast('No se pudo cargar Data/contenido_mision.json');
+          return;
+        }
+
+        const bundledError = campaignDataError(bundledData);
+        if (bundledError) {
+          showToast('La configuración publicada no es válida: ' + bundledError);
+          return;
+        }
+        state.defaultData = cloneCampaignData(bundledData);
+        state.data = cloneCampaignData(bundledData);
+
+        try {
+          const savedCampaign = localStorage.getItem(STORAGE_KEYS.campaignData);
+          if (savedCampaign) {
+            const parsedCampaign = JSON.parse(savedCampaign);
+            const savedError = campaignDataError(parsedCampaign);
+            if (savedError) throw new Error(savedError);
+            state.data = parsedCampaign;
+          }
+        } catch (err) {
+          console.warn('No se pudo cargar la configuración local de campaña:', err);
+          showToast('No se pudo leer la configuración local; se usará la versión publicada.');
+        }
+      }
+
+      async function checkCampaignUpdates() {
+        const button = $('updateCampaignBtn');
+        button.disabled = true;
+        button.textContent = 'Buscando...';
+        try {
+          const response = await fetch('./Data/contenido_mision.json', { cache: 'no-store' });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const publishedData = await response.json();
+          const error = campaignDataError(publishedData);
+          if (error) throw new Error(error);
+
+          const publishedJson = JSON.stringify(publishedData);
+          const currentJson = JSON.stringify(state.data);
+          if (publishedJson === currentJson) {
+            showToast('Ya tienes la configuración publicada más reciente');
+            return;
+          }
+
+          state.data = cloneCampaignData(publishedData);
+          localStorage.setItem(STORAGE_KEYS.campaignData, JSON.stringify(publishedData));
+          renderInicio();
+          renderVisitaSelector();
+          renderVisitaContent();
+          renderRitosFilters();
+          renderRitos();
+          renderCampaignOptions();
+          showToast('Actualizaciones de campaña aplicadas');
+        } catch (err) {
+          console.warn('No se pudo verificar actualizaciones:', err);
+          showToast('No se pudieron obtener las actualizaciones');
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Actualizar';
         }
       }
 
@@ -1451,6 +1551,13 @@
         if (!d) return;
 
         const m = d.meta || {};
+        const campaignName = m.nombreMision || 'Guía Misionera';
+        $('campaignTitle').textContent = campaignName;
+        $('campaignSubtitle').textContent = m.comunidad || '';
+        document.title = campaignName + ' · Guía Misionera';
+        $('routineTitle').textContent = '⏰ Rutina Diaria Base' + (m.fechas ? ' (' + m.fechas + ')' : '');
+        const capillaCount = (m.capillas || []).length;
+        $('daysTitle').textContent = '📅 Distribución por Día' + (capillaCount ? ' (' + capillaCount + ' ' + (capillaCount === 1 ? 'comunidad' : 'comunidades') + ')' : '');
         const telefonos = state.localMeta.telefonosEmergencia || m.telefonosEmergencia || 'Por definir';
         const cesfam = state.localMeta.cesfamPosta || m.cesfamPosta || 'Por confirmar';
 
@@ -1477,6 +1584,7 @@
 
         $('editTelefonos').value = telefonos;
         $('editCesfam').value = cesfam;
+        renderCampaignOptions();
 
         // Rutina diaria
         $('rutinaList').innerHTML = (d.rutinaDiaria || []).map((item) => `
@@ -1520,6 +1628,98 @@
             <p style="margin:4px 0 0; font-size:13.5px; color:var(--ink);">${escapeHtml(cr.entregables)}</p>
           </div>
         `).join('');
+      }
+
+      function renderCampaignOptions() {
+        const d = state.data;
+        if (!d) return;
+
+        const selectedDate = $('cFecha').value;
+        const dateOptions = (d.distribucionDias || [])
+          .map((item) => item.dia)
+          .filter((dia) => typeof dia === 'string' && dia.trim());
+        const capillaOptions = (d.meta.capillas || [])
+          .filter((capilla) => typeof capilla === 'string' && capilla.trim());
+
+        state.contactos.forEach((contacto) => {
+          if (contacto.fecha && !dateOptions.includes(contacto.fecha)) dateOptions.push(contacto.fecha);
+          if (contacto.capilla && !capillaOptions.includes(contacto.capilla)) capillaOptions.push(contacto.capilla);
+        });
+
+        if (dateOptions.length) {
+          $('cFecha').innerHTML = dateOptions.map((dia) =>
+            `<option value="${escapeHtml(dia)}">${escapeHtml(dia)}</option>`
+          ).join('');
+          if (dateOptions.includes(selectedDate)) $('cFecha').value = selectedDate;
+        }
+        if (capillaOptions.length) {
+          const selectedCapilla = $('cCapilla').value;
+          $('cCapilla').innerHTML = capillaOptions.map((capilla) =>
+            `<option value="${escapeHtml(capilla)}">${escapeHtml(capilla)}</option>`
+          ).join('');
+          if (capillaOptions.includes(selectedCapilla)) $('cCapilla').value = selectedCapilla;
+
+          const selectedFilter = $('filterCapilla').value;
+          $('filterCapilla').innerHTML = '<option value="Todas">Todas las capillas</option>' + capillaOptions.map((capilla) =>
+            `<option value="${escapeHtml(capilla)}">${escapeHtml(capilla)}</option>`
+          ).join('');
+          if (capillaOptions.includes(selectedFilter)) $('filterCapilla').value = selectedFilter;
+        }
+      }
+
+      function cloneCampaignData(data) {
+        return JSON.parse(JSON.stringify(data));
+      }
+
+      function campaignDataError(data) {
+        if (!data || typeof data !== 'object' || Array.isArray(data)) return 'el contenido debe ser un objeto JSON.';
+        if (!data.meta || typeof data.meta !== 'object' || Array.isArray(data.meta)) return 'falta el objeto meta.';
+        const sections = {
+          esquemaPuertaAPuerta: ['titulo', 'detalle'],
+          rutinaDiaria: ['horario', 'actividad', 'detalle'],
+          distribucionDias: ['dia', 'foco', 'detalle'],
+          comisiones: ['nombre', 'encargado', 'responsabilidades'],
+          cronogramaPrevio: ['fecha', 'entregables'],
+          modulosGuia: ['id', 'titulo', 'resumen', 'contenido'],
+          situacionesVisita: ['id', 'titulo', 'oracionInicial', 'reflexion', 'oracionFinal'],
+          ritosLiturgia: ['id', 'categoria', 'titulo', 'textoCompleto'],
+          cancionero: ['id', 'momento', 'titulo', 'letra'],
+          faqFe: ['pregunta', 'respuestaBreve', 'referenciaCatecismo']
+        };
+        for (const section of Object.keys(sections)) {
+          if (!Array.isArray(data[section])) return 'la sección ' + section + ' debe ser una lista.';
+          for (let index = 0; index < data[section].length; index++) {
+            const item = data[section][index];
+            if (!item || typeof item !== 'object' || Array.isArray(item)) {
+              return section + '[' + index + '] debe ser un objeto.';
+            }
+            for (const field of sections[section]) {
+              if (typeof item[field] !== 'string') {
+                return section + '[' + index + '].' + field + ' debe ser texto.';
+              }
+            }
+          }
+        }
+        if (data.esquemaPuertaAPuerta.some((item) => typeof item.paso !== 'number')) {
+          return 'esquemaPuertaAPuerta.paso debe ser numérico.';
+        }
+        if (data.comisiones.some((item) => typeof item.numero !== 'number')) {
+          return 'comisiones.numero debe ser numérico.';
+        }
+        if (data.modulosGuia.some((item) => typeof item.esVersionBolsillo !== 'boolean')) {
+          return 'modulosGuia.esVersionBolsillo debe ser booleano.';
+        }
+        if (!Array.isArray(data.meta.capillas) || data.meta.capillas.some((capilla) => typeof capilla !== 'string')) {
+          return 'meta.capillas debe ser una lista de textos.';
+        }
+        if (data.meta.nombreMision !== undefined && typeof data.meta.nombreMision !== 'string') {
+          return 'meta.nombreMision debe ser texto.';
+        }
+        if (data.situacionesVisita.some((situacion) => situacion.citasBiblicas !== undefined
+          && (!Array.isArray(situacion.citasBiblicas) || situacion.citasBiblicas.some((cita) => typeof cita !== 'string')))) {
+          return 'situacionesVisita.citasBiblicas debe ser una lista de textos.';
+        }
+        return '';
       }
 
       function renderModulos() {
@@ -2074,6 +2274,25 @@
         renderRitos();
       }
 
+      function renderRitosFilters() {
+        if (!state.data) return;
+        const categoryLabels = {
+          Entronizacion: 'Entronización',
+          Horas: 'Laudes / Completas',
+          HoraSanta: 'Hora Santa',
+          ViaCrucis: 'Vía Crucis'
+        };
+        const categories = Array.from(new Set((state.data.ritosLiturgia || [])
+          .map((rito) => rito.categoria)
+          .filter((category) => typeof category === 'string' && category.trim())));
+        const filters = Array.from(new Set(['Todos'].concat(categories, ['Cancionero', 'FAQ'])));
+        if (!filters.includes(state.activeRitoCat)) state.activeRitoCat = 'Todos';
+        $('ritosFilterBar').innerHTML = filters.map((category) => {
+          const label = category === 'FAQ' ? 'FAQ Fe' : (categoryLabels[category] || category);
+          return `<button class="chip${state.activeRitoCat === category ? ' active' : ''}" data-rito-cat="${escapeHtml(category)}" type="button">${escapeHtml(label)}</button>`;
+        }).join('');
+      }
+
       /* ==================== EVENTS & SERVICE WORKER ==================== */
       function updateNetworkBadge() {
         const pill = $('offlineStatus');
@@ -2102,6 +2321,8 @@
         document.querySelectorAll('.nav-btn').forEach((btn) => {
           btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
+
+        $('updateCampaignBtn').addEventListener('click', checkCampaignUpdates);
 
         // Inicio sub-tabs
         document.querySelectorAll('[data-inicio-sub]').forEach((btn) => {
@@ -2189,8 +2410,9 @@
         });
 
         // Ritos filter chips
-        document.querySelectorAll('[data-rito-cat]').forEach((btn) => {
-          btn.addEventListener('click', () => setRitoCat(btn.dataset.ritoCat));
+        $('ritosFilterBar').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-rito-cat]');
+          if (btn) setRitoCat(btn.dataset.ritoCat);
         });
 
         // Quick need tags in M6
@@ -2344,6 +2566,7 @@
         renderInicio();
         renderVisitaSelector();
         renderVisitaContent();
+        renderRitosFilters();
         renderRitos();
         renderContactos();
         registerServiceWorker();
