@@ -1,0 +1,47 @@
+name: Update campaign configuration
+
+on:
+  repository_dispatch:
+    types: [campaign-config-update]
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/configuracion-separada
+
+      - name: Write campaign JSON
+        env:
+          CAMPAIGN_JSON: ${{ toJSON(github.event.client_payload.campaignJson) }}
+          DATA_PATH: ${{ github.event.client_payload.filePath || 'Data/contenido_mision.json' }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          data_path = Path(os.environ["DATA_PATH"])
+          if data_path.is_absolute() or ".." in data_path.parts:
+              raise SystemExit("Ruta de archivo no permitida")
+
+          campaign = json.loads(os.environ["CAMPAIGN_JSON"])
+          data_path.parent.mkdir(parents=True, exist_ok=True)
+          data_path.write_text(json.dumps(campaign, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Commit and push
+        run: |
+          git config user.name "Campaign Config Bot"
+          git config user.email "campaign-config-bot@users.noreply.github.com"
+          git add "${{ github.event.client_payload.filePath || 'Data/contenido_mision.json' }}"
+          if git diff --cached --quiet; then
+            echo "No hay cambios"
+            exit 0
+          fi
+          git commit -m "Update campaign configuration"
+          git push origin HEAD:feature/configuracion-separada
