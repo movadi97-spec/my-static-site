@@ -3,6 +3,6 @@
   "repo": "my-static-site",
   "branch": "main",
   "dataPath": "Data/contenido_mision.json",
-  "oauthProxyUrl": "",
+  "oauthProxyUrl": "https://my-static-site.movadi97.workers.dev",
   "oauthClientId": ""
 }
