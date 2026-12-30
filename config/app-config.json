@@ -1,7 +1,7 @@
 {
   "owner": "movadi97-spec",
   "repo": "my-static-site",
-  "branch": "feature/configuracion-separada",
+  "branch": "main",
   "dataPath": "Data/contenido_mision.json",
   "oauthProxyUrl": "",
   "oauthClientId": ""

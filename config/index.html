@@ -58,7 +58,7 @@
 
   <script>
     (function () {
-      const state = { config: null, data: null };
+      const state = { config: null, data: null, session: null };
       const $ = (id) => document.getElementById(id);
 
       function toast(message) {
@@ -113,6 +113,16 @@
           toast('JSON inválido: ' + error.message);
           return null;
         }
+      }
+
+      function readCampaignSession() {
+        const params = new URLSearchParams(location.hash.slice(1));
+        const ticket = params.get('campaign_session');
+        if (ticket) {
+          sessionStorage.setItem('campaign_config_session_v1', ticket);
+          history.replaceState(null, '', location.pathname + location.search);
+        }
+        state.session = sessionStorage.getItem('campaign_config_session_v1');
       }
 
       function applyPendingFields(data) {
@@ -215,6 +225,7 @@
 
       $('publishBtn').addEventListener('click', async () => {
         if (!state.config.oauthProxyUrl) return toast('Publicación pendiente: falta el endpoint seguro OAuth.');
+        if (!state.session) return toast('Conecta GitHub antes de publicar.');
         const data = readEditor();
         if (!data) return;
         const error = validate(data);
@@ -223,8 +234,10 @@
         try {
           const response = await fetch(state.config.oauthProxyUrl + '?action=publish', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + state.session
+            },
             body: JSON.stringify({
               owner: state.config.owner,
               repo: state.config.repo,
@@ -245,6 +258,7 @@
       (async () => {
         try {
           await loadConfig();
+          readCampaignSession();
           await loadPublishedData();
         } catch (error) {
           toast(error.message);
