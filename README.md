@@ -52,7 +52,7 @@ Para que Android e iOS permitan instalar la PWA y activar el Service Worker offl
 
 ## Cómo editar y publicar los contenidos
 
-- Abre `config/index.html` en el hosting para editar los campos pendientes o el JSON completo.
+- Abre `config/index.html` en el hosting para editar territorio, fechas y duración, cantidad y datos de comisiones, y rutina diaria base; el JSON completo permite administrar el resto del contenido.
 - Configura `config/app-config.json` con el repositorio, la rama y la URL del backend OAuth seguro.
 - La página de configuración publica el JSON mediante el backend; el backend dispara el evento `campaign-config-update` y la acción `.github/workflows/update-campaign.yml` reemplaza `Data/contenido_mision.json`.
 - En la PWA, toca **Actualizar** para descargar y aplicar inmediatamente la configuración publicada.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Configuración de campaña</title>
+  <title>Panel de coordinación</title>
   <style>
     :root { color-scheme: light; --primary:#991B1B; --ink:#111827; --muted:#64748B; --border:#CBD5E1; }
     * { box-sizing:border-box; }
@@ -25,6 +25,17 @@
     .pending-item:last-child { border-bottom:0; }
     .path { color:var(--muted); font:12px Consolas,"Courier New",monospace; margin-bottom:5px; overflow-wrap:anywhere; }
     .notice { color:var(--muted); font-size:13px; margin:8px 0 0; }
+    .structured-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px; }
+    .structured-grid label { display:block; font-weight:700; }
+    .structured-grid input, .structured-grid textarea { display:block; margin-top:5px; font-weight:400; }
+    .structured-grid textarea { min-height:80px; resize:vertical; }
+    .editor-list { display:grid; gap:10px; margin-top:12px; }
+    .editor-item { border:1px solid #E2E8F0; border-radius:8px; padding:12px; }
+    .editor-item-header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+    .editor-item-actions { display:flex; gap:6px; }
+    .editor-item-actions button { padding:6px 9px; }
+    .editor-item textarea { min-height:80px; resize:vertical; }
+    @media (max-width:620px) { .structured-grid { grid-template-columns:1fr; } }
     .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#111827; color:white; border-radius:999px; padding:10px 16px; opacity:0; transition:.2s; pointer-events:none; }
     .toast.show { opacity:1; }
   </style>
@@ -32,7 +43,7 @@
 <body>
   <main>
     <div class="top">
-      <h1>Configuración de campaña</h1>
+      <h1>Panel de coordinación</h1>
       <button id="oauthBtn" type="button">Conectar GitHub</button>
     </div>
 
@@ -42,11 +53,45 @@
     </section>
 
     <section class="card">
+      <h2>Datos principales de la misión</h2>
+      <p class="notice">Edita estos datos sin modificar el JSON manualmente. Los cambios se sincronizan con el contenido completo.</p>
+      <div class="structured-grid" id="missionFields">
+        <label for="territoryInput">Territorio a misionar
+          <textarea id="territoryInput" rows="3"></textarea>
+        </label>
+        <label for="missionDatesInput">Fechas de la misión
+          <input id="missionDatesInput" type="text" placeholder="Ej.: martes 26 al sábado 30 de enero de 2027">
+        </label>
+        <label for="missionDurationInput">Duración
+          <input id="missionDurationInput" type="text" placeholder="Ej.: 5 días">
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Comisiones</h2>
+      <label class="label" for="commissionCount">Cantidad de comisiones</label>
+      <input id="commissionCount" type="number" min="0" step="1" inputmode="numeric">
+      <p class="notice">Al reducir la cantidad se eliminarán las últimas comisiones de la lista.</p>
+      <div id="commissionsEditor" class="editor-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>Rutina diaria base</h2>
+      <p class="notice">Edita horarios, actividades y detalles. Usa las flechas para cambiar el orden.</p>
+      <div id="routineEditor" class="editor-list"></div>
+      <div class="actions">
+        <button id="addRoutineBtn" type="button">Agregar actividad</button>
+      </div>
+    </section>
+
+    <section class="card">
       <label class="label" for="jsonEditor">Contenido completo JSON</label>
       <textarea id="jsonEditor" spellcheck="false"></textarea>
       <p class="notice" id="statusText">Carga el JSON publicado o importa una configuración desde tu dispositivo.</p>
       <div class="actions">
         <button id="saveLocalBtn" class="primary" type="button">Guardar y validar</button>
+        <button id="discardDraftBtn" class="hidden" type="button">Descartar borrador local</button>
         <button id="publishBtn" type="button">Publicar en GitHub</button>
         <button id="downloadBtn" type="button">Descargar JSON</button>
         <label class="file-label" for="importInput">Importar JSON</label>
@@ -58,7 +103,7 @@
 
   <script>
     (function () {
-      const state = { config: null, data: null, session: null };
+      const state = { config: null, data: null, publishedData: null, session: null };
       const $ = (id) => document.getElementById(id);
 
       function toast(message) {
@@ -106,6 +151,150 @@
         $('pendingFields')._pending = pending;
       }
 
+      function renderStructuredEditors(data) {
+        const meta = data && data.meta && typeof data.meta === 'object' && !Array.isArray(data.meta) ? data.meta : {};
+        const commissions = data && Array.isArray(data.comisiones) ? data.comisiones : [];
+        const routine = data && Array.isArray(data.rutinaDiaria) ? data.rutinaDiaria : [];
+        $('territoryInput').value = meta.territorio || '';
+        $('missionDatesInput').value = meta.fechas || '';
+        $('missionDurationInput').value = meta.duracion || '';
+        $('commissionCount').value = String(commissions.length);
+        $('commissionsEditor').innerHTML = commissions.map((item, index) => `
+          <div class="editor-item" data-commission-row>
+            <div class="editor-item-header">
+              <strong>Comisión ${index + 1}</strong>
+              <button type="button" data-remove-commission="${index}" aria-label="Eliminar comisión ${index + 1}">Eliminar</button>
+            </div>
+            <div class="structured-grid">
+              <label>Nombre
+                <input type="text" data-commission-field="nombre" value="${escapeHtml(item && item.nombre)}">
+              </label>
+              <label>Encargado
+                <input type="text" data-commission-field="encargado" value="${escapeHtml(item && item.encargado)}">
+              </label>
+              <label style="grid-column:1 / -1;">Responsabilidades
+                <textarea data-commission-field="responsabilidades">${escapeHtml(item && item.responsabilidades)}</textarea>
+              </label>
+            </div>
+          </div>
+        `).join('');
+        $('routineEditor').innerHTML = routine.map((item, index) => `
+          <div class="editor-item" data-routine-row>
+            <div class="editor-item-header">
+              <strong>Actividad ${index + 1}</strong>
+              <div class="editor-item-actions">
+                <button type="button" data-routine-action="up" data-routine-index="${index}" aria-label="Mover actividad ${index + 1} hacia arriba" ${index === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" data-routine-action="down" data-routine-index="${index}" aria-label="Mover actividad ${index + 1} hacia abajo" ${index === routine.length - 1 ? 'disabled' : ''}>↓</button>
+                <button type="button" data-routine-action="remove" data-routine-index="${index}" aria-label="Eliminar actividad ${index + 1}">Eliminar</button>
+              </div>
+            </div>
+            <div class="structured-grid">
+              <label>Horario
+                <input type="text" data-routine-field="horario" value="${escapeHtml(item && item.horario)}">
+              </label>
+              <label>Actividad
+                <input type="text" data-routine-field="actividad" value="${escapeHtml(item && item.actividad)}">
+              </label>
+              <label style="grid-column:1 / -1;">Detalle
+                <textarea data-routine-field="detalle">${escapeHtml(item && item.detalle)}</textarea>
+              </label>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function readCommissionEditor() {
+        return Array.from($('commissionsEditor').querySelectorAll('[data-commission-row]')).map((row, index) => ({
+          numero: index + 1,
+          nombre: row.querySelector('[data-commission-field="nombre"]').value.trim(),
+          encargado: row.querySelector('[data-commission-field="encargado"]').value.trim(),
+          responsabilidades: row.querySelector('[data-commission-field="responsabilidades"]').value.trim()
+        }));
+      }
+
+      function readRoutineEditor() {
+        return Array.from($('routineEditor').querySelectorAll('[data-routine-row]')).map((row) => ({
+          horario: row.querySelector('[data-routine-field="horario"]').value.trim(),
+          actividad: row.querySelector('[data-routine-field="actividad"]').value.trim(),
+          detalle: row.querySelector('[data-routine-field="detalle"]').value.trim()
+        }));
+      }
+
+      function syncStructuredEditors(data) {
+        const campaign = data || readEditor();
+        if (!campaign) return null;
+        if (!campaign.meta || typeof campaign.meta !== 'object' || Array.isArray(campaign.meta)) {
+          toast('No se pueden aplicar estos campos: falta el objeto meta.');
+          return null;
+        }
+        campaign.meta.territorio = $('territoryInput').value.trim();
+        campaign.meta.fechas = $('missionDatesInput').value.trim();
+        campaign.meta.duracion = $('missionDurationInput').value.trim();
+        campaign.comisiones = readCommissionEditor();
+        campaign.rutinaDiaria = readRoutineEditor();
+        $('jsonEditor').value = JSON.stringify(campaign, null, 2);
+        renderPending(campaign);
+        return campaign;
+      }
+
+      function resizeCommissions() {
+        const data = readEditor();
+        if (!data) return;
+        const commissions = readCommissionEditor();
+        const count = Number($('commissionCount').value);
+        if (!Number.isInteger(count) || count < 0) {
+          $('commissionCount').value = String(commissions.length);
+          return toast('La cantidad de comisiones debe ser un número entero igual o mayor que cero.');
+        }
+        if (count < commissions.length && !confirm(`¿Eliminar las últimas ${commissions.length - count} comisiones?`)) {
+          $('commissionCount').value = String(commissions.length);
+          return;
+        }
+        commissions.splice(count);
+        while (commissions.length < count) {
+          const number = commissions.length + 1;
+          commissions.push({ nombre: 'Comisión ' + number, encargado: 'Por definir', responsabilidades: '' });
+        }
+        data.comisiones = commissions;
+        renderStructuredEditors(data);
+        syncStructuredEditors(data);
+      }
+
+      function handleStructuredListAction(event) {
+        const removeCommission = event.target.closest('[data-remove-commission]');
+        if (removeCommission) {
+          const commissions = readCommissionEditor();
+          const index = Number(removeCommission.dataset.removeCommission);
+          if (!confirm(`¿Eliminar la comisión ${index + 1}?`)) return;
+          commissions.splice(index, 1);
+          const data = readEditor();
+          if (!data) return;
+          data.comisiones = commissions;
+          renderStructuredEditors(data);
+          syncStructuredEditors(data);
+          return;
+        }
+
+        const routineAction = event.target.closest('[data-routine-action]');
+        if (!routineAction) return;
+        const routine = readRoutineEditor();
+        const index = Number(routineAction.dataset.routineIndex);
+        const action = routineAction.dataset.routineAction;
+        if (action === 'remove') {
+          if (!confirm(`¿Eliminar la actividad ${index + 1}?`)) return;
+          routine.splice(index, 1);
+        } else {
+          const nextIndex = action === 'up' ? index - 1 : index + 1;
+          if (nextIndex < 0 || nextIndex >= routine.length) return;
+          [routine[index], routine[nextIndex]] = [routine[nextIndex], routine[index]];
+        }
+        const data = readEditor();
+        if (!data) return;
+        data.rutinaDiaria = routine;
+        renderStructuredEditors(data);
+        syncStructuredEditors(data);
+      }
+
       function readEditor() {
         try {
           return JSON.parse($('jsonEditor').value);
@@ -147,22 +336,93 @@
         try {
           const response = await fetch('../Data/contenido_mision.json', { cache: 'no-store' });
           if (!response.ok) throw new Error('HTTP ' + response.status);
-          state.data = await response.json();
+          state.publishedData = await response.json();
         } catch (error) {
           state.data = null;
           throw error;
         }
-        const error = validate(state.data);
+        const error = validate(state.publishedData);
         if (error) throw new Error(error);
+        state.data = state.publishedData;
+        let status = 'Contenido publicado cargado desde ' + state.config.owner + '/' + state.config.repo + '.';
+        try {
+          const savedDraft = localStorage.getItem('mision_campaign_config_editor_v1');
+          if (savedDraft) {
+            $('discardDraftBtn').classList.remove('hidden');
+            const draft = JSON.parse(savedDraft);
+            const draftError = validate(draft);
+            if (draftError) {
+              status = 'El borrador local no es válido. Se cargó el contenido publicado; puedes descartar el borrador.';
+              toast('Borrador local no válido: ' + draftError);
+            } else if (JSON.stringify(draft) === JSON.stringify(state.publishedData)) {
+              localStorage.removeItem('mision_campaign_config_editor_v1');
+              $('discardDraftBtn').classList.add('hidden');
+            } else {
+              state.data = draft;
+              status = 'Borrador local cargado; aún no está publicado. Usa “Descartar borrador local” para volver al contenido publicado.';
+            }
+          }
+        } catch (draftError) {
+          status = 'No se pudo leer el borrador local. Se cargó el contenido publicado.';
+          toast('No se pudo leer el borrador local: ' + draftError.message);
+        }
         $('jsonEditor').value = JSON.stringify(state.data, null, 2);
         renderPending(state.data);
-        $('statusText').textContent = 'Contenido publicado cargado desde ' + state.config.owner + '/' + state.config.repo + '.';
+        renderStructuredEditors(state.data);
+        $('statusText').textContent = status;
       }
 
       $('pendingFields').addEventListener('change', () => {
         let data = readEditor();
-        if (data) applyPendingFields(data);
-        renderPending(data);
+        if (data) {
+          applyPendingFields(data);
+          renderPending(data);
+          renderStructuredEditors(data);
+        }
+      });
+
+      $('missionFields').addEventListener('change', () => syncStructuredEditors());
+      $('commissionsEditor').addEventListener('change', (event) => {
+        if (event.target.matches('[data-commission-field]')) syncStructuredEditors();
+      });
+      $('commissionCount').addEventListener('change', resizeCommissions);
+      $('commissionsEditor').addEventListener('click', handleStructuredListAction);
+      $('routineEditor').addEventListener('change', (event) => {
+        if (event.target.matches('[data-routine-field]')) syncStructuredEditors();
+      });
+      $('routineEditor').addEventListener('click', handleStructuredListAction);
+      $('addRoutineBtn').addEventListener('click', () => {
+        const routine = readRoutineEditor();
+        const data = readEditor();
+        if (!data) return;
+        routine.push({ horario: '', actividad: '', detalle: '' });
+        data.rutinaDiaria = routine;
+        renderStructuredEditors(data);
+        syncStructuredEditors(data);
+      });
+      $('jsonEditor').addEventListener('change', () => {
+        const data = readEditor();
+        if (data) {
+          renderPending(data);
+          renderStructuredEditors(data);
+        }
+      });
+
+      $('discardDraftBtn').addEventListener('click', () => {
+        if (!state.publishedData) return toast('No se pudo cargar el contenido publicado.');
+        if (!confirm('Se descartará el borrador local y se perderán los cambios no publicados. ¿Continuar?')) return;
+        try {
+          localStorage.removeItem('mision_campaign_config_editor_v1');
+        } catch (error) {
+          return toast('No se pudo eliminar el borrador local: ' + error.message);
+        }
+        state.data = state.publishedData;
+        $('jsonEditor').value = JSON.stringify(state.data, null, 2);
+        renderPending(state.data);
+        renderStructuredEditors(state.data);
+        $('discardDraftBtn').classList.add('hidden');
+        $('statusText').textContent = 'Contenido publicado cargado desde ' + state.config.owner + '/' + state.config.repo + '.';
+        toast('Borrador local descartado');
       });
 
       $('saveLocalBtn').addEventListener('click', () => {
@@ -174,8 +434,15 @@
         if (error) return toast('Configuración no válida: ' + error);
         state.data = candidate;
         renderPending(candidate);
-        localStorage.setItem('mision_campaign_config_editor_v1', JSON.stringify(candidate));
-        toast('Configuración validada y guardada en este navegador');
+        renderStructuredEditors(candidate);
+        try {
+          localStorage.setItem('mision_campaign_config_editor_v1', JSON.stringify(candidate));
+          $('discardDraftBtn').classList.remove('hidden');
+          $('statusText').textContent = 'Borrador validado y guardado localmente. Aún no está publicado.';
+          toast('Configuración validada y guardada en este navegador');
+        } catch (storageError) {
+          toast('Configuración válida, pero no se pudo guardar localmente: ' + storageError.message);
+        }
       });
 
       $('downloadBtn').addEventListener('click', () => {
@@ -202,6 +469,7 @@
             state.data = data;
             $('jsonEditor').value = JSON.stringify(data, null, 2);
             renderPending(data);
+            renderStructuredEditors(data);
             toast('Archivo importado');
           } catch (error) {
             toast('No se pudo importar el JSON: ' + error.message);
@@ -232,6 +500,12 @@
         if (error) return toast('Configuración no válida: ' + error);
         $('publishBtn').disabled = true;
         try {
+          try {
+            localStorage.setItem('mision_campaign_config_editor_v1', JSON.stringify(data));
+            $('discardDraftBtn').classList.remove('hidden');
+          } catch (storageError) {
+            toast('No se pudo guardar el borrador local: ' + storageError.message);
+          }
           const response = await fetch(state.config.oauthProxyUrl + '?action=publish', {
             method: 'POST',
             headers: {
@@ -247,6 +521,7 @@
             })
           });
           if (!response.ok) throw new Error('HTTP ' + response.status);
+          $('statusText').textContent = 'Publicación enviada a GitHub. Espera a que termine la acción antes de actualizar la PWA.';
           toast('Cambio enviado a GitHub');
         } catch (error) {
           toast('No se pudo publicar: ' + error.message);

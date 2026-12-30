@@ -2,8 +2,9 @@
 **Salida Misionera Verano 2027 · Algarrobo Norte**  
 **Comunidad Sagrado Corazón de Jesús** · Martes 26 al sábado 30 de enero de 2027
 
-> **Enlace de la aplicación web (GitHub Pages):**  
-> `https://<tu-usuario>.github.io/<tu-repositorio>/` *(reemplaza con tu enlace definitivo antes de difundir)*
+> **Aplicación web (GitHub Pages):** [Abrir la guía](https://movadi97-spec.github.io/my-static-site/)
+>
+> **Panel de coordinación:** [Abrir configuración](https://movadi97-spec.github.io/my-static-site/config/)
 
 ---
 
@@ -25,7 +26,7 @@ Con ella puedes:
 
 ### En Android (Google Chrome)
 1. Abre el enlace de GitHub Pages en **Chrome**.
-2. Espera 3 segundos y toca el botón blanco **`Instalar`** en la esquina superior derecha *(si no aparece, toca el menú **`⋮`** arriba a la derecha → **`Instalar aplicación`** o **`Agregar a la pantalla principal`**)*.
+2. Si aparece el botón **`Instalar`** en la parte superior, tócalo. Si no aparece, abre el menú **`⋮`** → **`Instalar aplicación`** o **`Agregar a la pantalla principal`**.
 3. Confirma tocando **`Instalar`**.
 4. Verás el ícono rojo con la cruz blanca (**Misión 2027**) en la pantalla de tu teléfono como cualquier otra app.
 
@@ -55,8 +56,9 @@ Para asegurarte de que funcionará sin señal en Algarrobo Norte:
 
 En la parte superior siempre verás:
 - **Indicador de estado:**
-  - **`Offline listo`** (verde): tienes señal y la guía está lista para uso sin conexión.
-  - **`Modo avión`** (amarillo): estás sin internet, operando 100% desde el teléfono.
+  - **`Offline listo`** (verde): el navegador informa que el dispositivo está conectado.
+  - **`Modo avión`** (amarillo): el navegador informa que no hay conexión; la guía puede seguir funcionando con el contenido guardado previamente.
+  - El indicador refleja el estado de conexión del navegador; no comprueba por sí solo que internet responda ni que todos los archivos estén guardados. Prueba la app en modo avión antes de viajar.
 - **Buscador rápido offline (`🔍 Buscar Zaqueo, enfermos, Laudes, horarios, FAQ...`):**
   - Escribe al menos 2 letras (por ejemplo `enfermo`, `Zaqueo`, `18:00`, `María` o el apellido de una familia registrada).
   - Toca cualquier resultado para saltar directo a esa oración, horario, FAQ o contacto.
@@ -128,13 +130,25 @@ En el bloque **`📤 Consolidación y Respaldo (Sede Base)`** tienes 4 opciones:
 1. **`Exportar CSV (Excel / VB)`:** descarga el archivo `contactos_mision_algarrobo_2027.csv` listo para abrir en Excel con tildes correctas o consolidar en la sede base.
 2. **`Copiar resumen`:** copia un listado ordenado de todas tus fichas para pegarlo en WhatsApp al equipo de Coordinación General cuando vuelvas a tener señal.
 3. **`Respaldo JSON`:** guarda una copia exacta de tus fichas (`respaldo_contactos_mision_2027.json`).
-4. **`Importar JSON/CSV`:** útil para el coordinador en la sede base; permite cargar los archivos CSV o JSON enviados por distintas duplas y juntarlos en un solo listado sin duplicar registros.
+4. **`Importar JSON/CSV`:** útil para consolidar archivos enviados por distintas duplas. La app omite fichas que ya tengan el mismo ID, pero no detecta registros duplicados con IDs distintos; revisa la lista antes de compartir el consolidado.
 
-### ⚙️ Actualizar la campaña
+### ⚙️ Actualizar la campaña en la PWA
 - Desde la barra superior, toca **Actualizar** para consultar el JSON publicado en GitHub.
 - Si existe una versión nueva, la guía aplica el contenido en el dispositivo sin reiniciar la app.
 - Si estás sin conexión, la aplicación conserva la última configuración disponible y muestra un aviso.
-- Los datos se administran exclusivamente desde `config/index.html`; esa página permite importar, editar, validar y publicar configuraciones mediante el backend OAuth autorizado.
+
+### 🛠️ Administrar contenidos (solo coordinación)
+Abre el [panel de coordinación](https://movadi97-spec.github.io/my-static-site/config/) con conexión a internet. El panel carga la configuración publicada o restaura un borrador local guardado. Ofrece controles para el territorio, las fechas y duración, las comisiones y la rutina diaria base. El JSON completo sigue disponible para editar los demás contenidos.
+
+1. Revisa **Campos pendientes**. Puedes completar ahí los valores que contengan “por definir”, “por confirmar”, “por estimar” o “por completar”, o cuyo valor completo sea “pendiente”; también puedes editarlos directamente en el JSON.
+2. Edita los datos principales en sus campos. Cambia la cantidad de comisiones para agregarlas o quitarlas; al reducirla, confirma la eliminación. En **Rutina diaria base**, puedes editar, agregar, eliminar y reordenar actividades.
+3. Para los demás contenidos, usa **Importar JSON** o edita el cuadro **Contenido completo JSON**.
+4. Pulsa **Guardar y validar**. Esto valida la estructura y guarda el borrador en ese navegador; **no publica** los cambios. Si vuelves a abrir el panel, el borrador se restaura. Pulsa **Descartar borrador local** para volver a la configuración publicada y perder los cambios no publicados.
+5. Opcionalmente, usa **Descargar JSON** para guardar una copia de respaldo.
+6. Para publicar, pulsa **Conectar GitHub** e inicia sesión con una cuenta que tenga permiso de escritura en el repositorio. Luego pulsa **Publicar en GitHub**.
+7. GitHub Actions valida y actualiza el archivo de campaña publicado. Cuando termine, abre la PWA y pulsa **Actualizar** para aplicar la nueva configuración.
+
+Las fichas de contacto del *Registro* se guardan aparte en el almacenamiento local del dispositivo: **no se envían al panel ni se incluyen al publicar la campaña**. No compartas esas fichas mediante el panel de coordinación.
 
 ---
 
@@ -146,8 +160,9 @@ En el bloque **`📤 Consolidación y Respaldo (Sede Base)`** tienes 4 opciones:
 - **Abrí el enlace desde WhatsApp y no me deja instalarla.**  
   El navegador interno de WhatsApp no siempre permite instalar apps PWA. Toca los tres puntos (`⋮`) o el ícono de brújula y elige **`Abrir en Chrome`** (Android) o **`Abrir en Safari`** (iPhone).
 
-- **La coordinación actualizó los teléfonos o contenidos en GitHub Pages, pero mi celular sigue mostrando la versión antigua.**  
-  Con internet activado, abre la app, recarga la página (desliza hacia abajo o toca recargar), ciérrala por completo y vuélvela a abrir. *(Nota para administradores: al actualizar `Data/contenido_mision.json` en GitHub, actualiza también `Data/contenido_mision.js` y cambia `CACHE_NAME` en `sw.js`, por ejemplo de `v1` a `v2`, para forzar la actualización automática en todos los celulares).*
+- **La coordinación actualizó los contenidos, pero mi celular sigue mostrando la versión antigua.**
+
+  Con internet activado, abre la app y pulsa **Actualizar**. Si aún no ves los cambios, recarga la página, ciérrala por completo y vuelve a abrirla. *(Nota para administradores: al cambiar `Data/contenido_mision.json`, actualiza también `Data/contenido_mision.js` y aumenta la versión de `CACHE_NAME` en `sw.js` para renovar la caché de la PWA).*
 
 - **¿Cómo ahorramos batería durante las salidas puerta a puerta?**  
   Una vez instalada y probada la app, puedes activar el **Modo avión** mientras caminas por el sector: la app seguirá funcionando al 100% y tu batería durará mucho más.
@@ -160,7 +175,7 @@ En el bloque **`📤 Consolidación y Respaldo (Sede Base)`** tienes 4 opciones:
 ✝️ *Guía Misionera Verano 2027 — Algarrobo Norte (App Offline)*
 
 Ya está disponible la app de la misión para usar en terreno *sin internet (modo avión)*:
-🔗 [PEGA AQUÍ TU ENLACE DE GITHUB PAGES]
+🔗 https://movadi97-spec.github.io/my-static-site/
 
 📲 *Cómo instalarla antes de viajar (hacerlo CON internet):*
 • *Android:* abrir en Chrome → tocar "Instalar" (o menú ⋮ → Instalar aplicación).
