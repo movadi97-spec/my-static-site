@@ -290,6 +290,33 @@ export default {
         if (origin !== ALLOWED_ORIGIN) return new Response(null, { status: 403 });
         return new Response(null, { status: 204, headers: corsHeaders(origin) });
       }
+      if (request.method === "GET" && url.pathname === "/api/health") {
+        return jsonResponse({
+          ok: true,
+          service: "editorial-oauth-proxy",
+          environment: "production",
+          publishMode: "pull_request",
+        }, 200, corsHeaders(origin));
+      }
+      if (url.pathname === "/api/session") {
+        const authorization = request.headers.get("Authorization") || "";
+        const ticket = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+        if (!ticket) return jsonResponse({ ok: false, error: "Se requiere una sesión" }, 401, corsHeaders(origin));
+        await openSession(ticket, env.SESSION_SECRET);
+        return jsonResponse({ ok: true }, 200, corsHeaders(origin));
+      }
+      if (request.method === "GET" && url.pathname === "/auth/login") {
+        url.searchParams.set("action", "authorize");
+        return await authorize(new Request(url, request), env);
+      }
+      if (request.method === "GET" && url.pathname === "/auth/callback") {
+        url.searchParams.set("action", "callback");
+        return await callback(new Request(url, request), env);
+      }
+      if (request.method === "POST" && url.pathname === "/api/publish") {
+        url.searchParams.set("action", "publish");
+        return await dispatchCampaign(new Request(url, request), env, origin);
+      }
       if (request.method === "GET" && url.searchParams.get("action") === "authorize") {
         return await authorize(request, env);
       }
