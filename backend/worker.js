@@ -62,7 +62,8 @@ function parseCookies(request) {
 
 function allowedReturnUrl(value) {
   const url = new URL(value);
-  if (url.origin !== ALLOWED_ORIGIN || url.pathname !== "/my-static-site/config/index.html") {
+  const allowedPaths = ["/my-static-site/config/", "/my-static-site/config/index.html"];
+  if (url.origin !== ALLOWED_ORIGIN || !allowedPaths.includes(url.pathname)) {
     throw new HttpError("URL de retorno no permitida", 400);
   }
   url.hash = "";
@@ -326,6 +327,7 @@ export default {
       if (request.method === "POST" && url.searchParams.get("action") === "publish") {
         return await dispatchCampaign(request, env, origin);
       }
+      if (env.ASSETS) return await env.ASSETS.fetch(request);
       return jsonResponse({ error: "Ruta no encontrada" }, 404, corsHeaders(origin));
     } catch (error) {
       if (error instanceof HttpError) {

@@ -1,7 +1,16 @@
 name = "my-static-site"
+main = "./backend/worker.js"
 compatibility_date = "2026-12-17"
 preview_urls = true
 previews = { }
 
+[vars]
+GITHUB_APP_ID = "6456245"
+
+[observability]
+enabled = true
+
 [assets]
 directory = "./"
+binding = "ASSETS"
+run_worker_first = ["/", "/api/*", "/auth/*"]
