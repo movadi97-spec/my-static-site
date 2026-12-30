@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mision-algarrobo-2027-v6';
+const CACHE_NAME = 'mision-algarrobo-2027-v7';
 
 const PRECACHE_URLS = [
   './',

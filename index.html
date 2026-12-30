@@ -1563,7 +1563,11 @@
 
         $('saludAlertText').textContent = m.recordatorioSalud || '';
         $('metaComunidad').textContent = m.comunidad || 'Comunidad Sagrado Corazón de Jesús';
-        $('metaFechas').textContent = (m.fechas || '') + ' · Hito previo: ' + (m.hitoPrevio || '');
+        $('metaFechas').textContent = [
+          m.fechas,
+          m.duracion ? 'Duración: ' + m.duracion : '',
+          m.hitoPrevio ? 'Hito previo: ' + m.hitoPrevio : ''
+        ].filter(Boolean).join(' · ');
 
         const rows = [
           { label: 'Territorio', val: m.territorio },
